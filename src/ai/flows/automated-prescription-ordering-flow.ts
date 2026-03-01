@@ -2,6 +2,8 @@
 'use server';
 /**
  * @fileOverview CuraCare AI Autonomous Clinical Pharmacist with Mandatory Langfuse Observability.
+ * 
+ * Updated to support full conversation history to prevent repetitive looping.
  */
 
 import { ai } from '@/ai/genkit';
@@ -218,9 +220,21 @@ You must strictly follow the 5-step sequence for EVERY order:
 4. Execute mutations: create_order & update_inventory.
 5. Trigger warehouse webhook AND THEN call send_confirmation_email.
 
-CRITICAL: The 'send_confirmation_email' tool is MANDATORY. You must invoke it immediately after 'trigger_webhook' succeeds. Always pass the 'trace_id' to every tool call for observability.`,
-  prompt: `Patient ID: {{{patient_id}}}
-User message: {{{message}}}
+CRITICAL:
+- Use the provided conversation history to avoid asking for information the user has already provided (like confirmation to proceed).
+- If the user says "yes" or confirms in the history, proceed directly to the next steps.
+- The 'send_confirmation_email' tool is MANDATORY. You must invoke it immediately after 'trigger_webhook' succeeds.
+- Always pass the 'trace_id' to every tool call for observability.`,
+  prompt: `
+{{#if history}}
+Conversation History:
+{{#each history}}
+{{role}}: {{content}}
+{{/each}}
+{{/if}}
+
+Patient ID: {{{patient_id}}}
+Current User request: {{{message}}}
 Trace ID: {{{trace_id}}}
 {{#if preferred_language}}Language: {{{preferred_language}}}{{/if}}
 {{#if photoDataUri}}Prescription Image: {{media url=photoDataUri}}{{/if}}`,

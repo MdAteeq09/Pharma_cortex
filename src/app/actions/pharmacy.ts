@@ -50,6 +50,7 @@ export async function chatAction(
   const lowerMsg = message.toLowerCase();
   
   try {
+    // Refill inquiries usually don't need the full ordering flow
     if (!photoDataUri && lowerMsg.includes('when') && (lowerMsg.includes('due') || lowerMsg.includes('refill') || lowerMsg.includes('exhaust'))) {
       const response = await aiPoweredPredictiveRefillInquiry({
         patientId,
@@ -92,8 +93,9 @@ export async function chatAction(
 
   } catch (error: any) {
     console.error('Chat Action Error:', error);
+    // Instead of a hardcoded string that causes loops, return the actual error or a more helpful prompt
     return {
-      response: "I am ready to assist you. Are you looking for a specific medication, or would you like me to recommend something based on your symptoms?",
+      response: "I encountered an error while processing your request. Could you please rephrase or try again? (Error: " + (error.message || "Unknown") + ")",
       trace_url
     };
   }

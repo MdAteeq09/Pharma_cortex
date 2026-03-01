@@ -7,29 +7,34 @@ CuraCare AI is an enterprise-grade agentic healthcare system. It automates pharm
 
 ### A. The Brain (Reasoning & Orchestration)
 The intelligence layer powered by **Google Gemini 1.5 Flash** and **Firebase Genkit**.
-- **Clinical Safety Gate**: A non-negotiable logic sequence that mandates verification before any database mutation.
-- **Predictive Refill Intelligence**: Mathematical grounding that calculates exhaustion dates: `Exhaustion = Purchase Date + (Qty / Daily Dosage)`.
-- **Contextual Memory**: Full conversation history management to prevent reasoning loops and ensure patient empathy.
+- **Clinical Safety Gate**: A non-negotiable logic sequence defined in `automated-prescription-ordering-flow.ts` that mandates:
+    1. History Retrieval
+    2. Prescription Verification
+    3. Inventory Check
+    4. Patient Confirmation
+    5. Final Execution (Order + Inventory Update)
+- **Predictive Refill Intelligence**: Mathematical grounding that calculates exhaustion dates: `Exhaustion = Purchase Date + (Qty / Daily Dosage)`. It flags "Alert Orange" exactly 2 days before exhaustion.
 
 ### B. The Hands (Real-World Tools)
 The operational layer that executes mutations and external interactions.
-- **Atomic Fulfillment**: Executes `create_order` and `update_inventory` as linked transactions.
-- **Logistics Bridge**: The `trigger_webhook` tool communicates with the warehouse API (`/api/webhook/warehouse`).
-- **Patient Notification**: The `send_confirmation_email` tool dispatches professional HTML summaries to patients upon fulfillment.
+- **Atomic Fulfillment**: Executes `create_order` and `update_inventory` as linked Firestore mutations via Genkit tools.
+- **Logistics Bridge**: The `trigger_webhook` tool communicates with the warehouse API (`/api/webhook/warehouse`) and returns a dispatch reference.
+- **Patient Notification**: The `send_confirmation_email` tool dispatches professional HTML summaries via Nodemailer upon successful warehouse dispatch.
 
 ### C. The Eyes (Multimodal Perception)
 The sensory layer utilizing Gemini's vision capabilities.
-- **Prescription Analysis**: Converts prescription photos into structured clinical data (medicineId, dosage, qty).
-- **Multilingual Support**: High-accuracy parsing and response generation in both **English** and **Marathi**.
+- **Prescription Analysis**: Converts prescription photos (via `photoDataUri`) into structured clinical data.
+- **Voice Perception**: Uses the browser's Web Speech API for real-time Marathi and English transcription.
+- **Multilingual UI**: Comprehensive localization across all dashboards (Admin & Patient) using a central translation registry.
 
-## 3. ENTERPRISE TECH STACK
-- **Orchestration**: Next.js 15 (App Router) using Server Actions for end-to-end TypeScript safety.
-- **AI Brain**: Firebase Genkit 1.x — manages tool-calling logic and schema validation.
-- **Intelligence**: Google Gemini 1.5 Flash — utilized for high-speed clinical reasoning and multimodal processing.
-- **Data Layer**: Cloud Firestore — provides real-time state synchronization.
-- **Observability**: Langfuse — provides a full audit trail (traces/spans) for every pharmaceutical transaction.
-- **Design System**: ShadCN UI & Tailwind CSS — ensures clinical accessibility.
+## 3. DATA PERSISTENCE & SECURITY
+- **Firestore**: Managed as the source of truth for `Medicines`, `Orders`, and `RefillAlerts`.
+- **Security Rules**: Enforces user-level ownership. Users can only read/write to `/users/{uid}/*` paths. Global inventory `/medicines/*` is publicly readable but admin-writable.
+- **Role-Based Access**: Administrative tasks (Inventory Management, Global Surveillance) are restricted to accounts verified in the `roles_admin` collection.
 
-## 4. SECURITY & COMPLIANCE
-- **Firestore Security Rules**: Strict path-based ownership (`/users/{uid}`) and Admin Role verification.
-- **Auditability**: Every order contains a `trace_id` linking the physical order to the LLM's specific reasoning chain in Langfuse.
+## 4. OBSERVABILITY & AUDIT
+- **Langfuse Instrumentation**: Every AI flow and tool call is wrapped in a `trace` or `span`.
+- **Trace Linkage**: Every physical order document in Firestore stores a `trace_id`, allowing auditors to view the exact LLM reasoning steps that led to that specific clinical order.
+
+## 5. REVALIDATION STRATEGY
+- **Real-Time UI**: Uses Next.js `revalidatePath` within server actions to ensure that when the "Hands" (AI) update the inventory, the "Operations Dashboard" reflects the change immediately without a manual page refresh.

@@ -2,12 +2,21 @@
 
 Welcome to the future of pharmaceutical care. CuraCare AI is an intelligent pharmacy management system that uses agentic AI to bridge the gap between patients and fulfillment.
 
-## 🚀 Core Features
-- **AI Pharmacist**: Chat with a clinical AI to manage prescriptions, check stock, and place orders.
-- **Multimodal Rx**: Upload a photo of your prescription for instant AI analysis.
-- **Voice-Enabled**: Full speech-to-text support for accessible patient care.
-- **Predictive Refills**: AI-powered tracking of your medication cycles with proactive alerts.
-- **Audit Registry**: Every AI interaction is traced and audited via Langfuse for maximum safety.
+## 🚀 Core Architecture: Brain, Hands, Eyes
+
+### 🧠 The Brain
+**Clinical Reasoning Engine**: Powered by Gemini 1.5 Flash and Genkit. It enforces a "Clinical Safety Gate" to ensure all medical orders are verified against inventory and history before execution.
+
+### ✋ The Hands
+**Real-World Fulfillment**: The AI doesn't just talk; it acts. It updates inventory, triggers warehouse webhooks, and sends professional clinical email confirmations to patients automatically.
+
+### 👁️ The Eyes
+**Multimodal Prescription Parsing**: Upload a photo of your prescription. The AI "sees" the medication details and automatically extracts them for your order history.
+
+## 🛠 Features
+- **Predictive Refills**: AI-powered tracking using our `Exhaustion = Purchase + (Qty/Dose)` formula.
+- **Voice-Enabled**: Full speech-to-text support in English and Marathi for accessible care.
+- **Audit Registry**: Every interaction is traced via Langfuse for maximum safety and transparency.
 - **Real-time Inventory**: Live warehouse synchronization for accurate stock management.
 
 ## 🛠 Tech Stack

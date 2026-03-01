@@ -3,40 +3,33 @@
 ## 1. MISSION STATEMENT
 CuraCare AI is an enterprise-grade agentic healthcare system. It automates pharmaceutical inventory and patient order management using a "Clinical Safety Gate" pattern, ensuring LLM-based decisions are grounded in real-time database state and medical compliance.
 
-## 2. ENTERPRISE TECH STACK
+## 2. THE CORE PILLARS (BRAIN, HANDS, EYES)
+
+### A. The Brain (Reasoning & Orchestration)
+The intelligence layer powered by **Google Gemini 1.5 Flash** and **Firebase Genkit**.
+- **Clinical Safety Gate**: A non-negotiable logic sequence that mandates verification before any database mutation.
+- **Predictive Refill Intelligence**: Mathematical grounding that calculates exhaustion dates: `Exhaustion = Purchase Date + (Qty / Daily Dosage)`.
+- **Contextual Memory**: Full conversation history management to prevent reasoning loops and ensure patient empathy.
+
+### B. The Hands (Real-World Tools)
+The operational layer that executes mutations and external interactions.
+- **Atomic Fulfillment**: Executes `create_order` and `update_inventory` as linked transactions.
+- **Logistics Bridge**: The `trigger_webhook` tool communicates with the warehouse API (`/api/webhook/warehouse`).
+- **Patient Notification**: The `send_confirmation_email` tool dispatches professional HTML summaries to patients upon fulfillment.
+
+### C. The Eyes (Multimodal Perception)
+The sensory layer utilizing Gemini's vision capabilities.
+- **Prescription Analysis**: Converts prescription photos into structured clinical data (medicineId, dosage, qty).
+- **Multilingual Support**: High-accuracy parsing and response generation in both **English** and **Marathi**.
+
+## 3. ENTERPRISE TECH STACK
 - **Orchestration**: Next.js 15 (App Router) using Server Actions for end-to-end TypeScript safety.
-- **AI Brain**: Firebase Genkit 1.x — manages tool-calling logic, schema validation, and multimodal processing.
-- **Intelligence**: Google Gemini 1.5 Flash — utilized for high-speed clinical reasoning and large context processing.
-- **Data Layer**: Cloud Firestore — provides real-time state synchronization between patients and the warehouse.
-- **Observability**: Langfuse — provides a full audit trail (traces) for every pharmaceutical transaction.
-- **Communications**: Nodemailer — professional HTML email fulfillment notifications.
-- **Interface**: Web Speech API — high-accuracy speech-to-text for patient accessibility.
-- **Design System**: ShadCN UI & Tailwind CSS — ensures accessibility and responsive performance.
+- **AI Brain**: Firebase Genkit 1.x — manages tool-calling logic and schema validation.
+- **Intelligence**: Google Gemini 1.5 Flash — utilized for high-speed clinical reasoning and multimodal processing.
+- **Data Layer**: Cloud Firestore — provides real-time state synchronization.
+- **Observability**: Langfuse — provides a full audit trail (traces/spans) for every pharmaceutical transaction.
+- **Design System**: ShadCN UI & Tailwind CSS — ensures clinical accessibility.
 
-## 3. CORE ARCHITECTURAL PATTERNS
-
-### A. The "Clinical Safety Gate"
-The AI is strictly forbidden from executing mutations (`create_order`) without first passing through validation tools (`check_prescription`, `check_inventory`). This is enforced at the Genkit Flow level.
-
-### B. Conversational Ordering Engine
-We use an agentic "State Machine" pattern. The AI handles messy inputs (e.g., "Get me those blue pills again"), extracts the `medicineId` via tools, verifies clinical requirements, and requests a final "Confirmation" before updating the physical inventory.
-
-### C. Atomic Fulfillment Sequence
-Once an order is confirmed, the system executes a non-blocking sequence:
-1. `create_order` & `update_inventory`.
-2. `trigger_webhook` to the warehouse.
-3. `send_confirmation_email` with professional clinical summaries.
-
-### D. Observability & Auditability
-Every order record contains a `trace_id`. This links the physical order to the specific LLM reasoning chain in Langfuse, satisfying healthcare requirements for decision transparency.
-
-## 4. DATA MODEL
-- **Medicines**: Metadata, clinical descriptions, pricing, and stock levels.
-- **Patients**: Medical history and membership data.
-- **Orders**: Relational link between Patients and Medicines, including status and trace metadata.
-- **Refills**: Predictive logic calculated from order frequency and unit dosage.
-
-## 5. INFRASTRUCTURE
-- **Hosting**: Firebase App Hosting.
-- **Auth**: Firebase Authentication (Email/Pass & Anonymous).
-- **Security**: Firestore Security Rules (Path-based ownership & Admin markers).
+## 4. SECURITY & COMPLIANCE
+- **Firestore Security Rules**: Strict path-based ownership (`/users/{uid}`) and Admin Role verification.
+- **Auditability**: Every order contains a `trace_id` linking the physical order to the LLM's specific reasoning chain in Langfuse.

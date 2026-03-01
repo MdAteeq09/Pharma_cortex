@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -22,6 +21,58 @@ import {
 import { Medicine, Order, RefillAlert } from '@/app/lib/db';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
+import { useFirebase } from '@/firebase/provider';
+
+const translations = {
+  EN: {
+    refresh: 'Force Refresh',
+    inventoryTitle: 'Inventory Status',
+    inventorySub: 'Real-time stock levels across all medicines',
+    refillsTitle: 'Predictive Refill Alerts',
+    refillsSub: 'Patients needing refills based on clinical cycle',
+    ordersTitle: 'Recent Transaction Log',
+    ordersSub: 'Full audit of autonomous and manual pharmacist transactions',
+    table: {
+      medicine: 'Medicine',
+      stock: 'Stock',
+      status: 'Status',
+      patient: 'Patient',
+      daysLeft: 'Days Left',
+      orderId: 'Order ID',
+      date: 'Date'
+    },
+    status: {
+      out: 'Out',
+      low: 'Low',
+      healthy: 'Healthy'
+    },
+    noAlerts: 'No critical refill alerts found'
+  },
+  MR: {
+    refresh: 'रिफ्रेश करा',
+    inventoryTitle: 'साठा स्थिती',
+    inventorySub: 'सर्व औषधांची रिअल-टाइम साठा पातळी',
+    refillsTitle: 'भविष्यसूचक रिफिल सूचना',
+    refillsSub: 'क्लिनिकल सायकलवर आधारित रिफिलची आवश्यकता असलेले रुग्ण',
+    ordersTitle: 'अलीकडील व्यवहार लॉग',
+    ordersSub: 'स्वायत्त आणि मॅन्युअल फार्मासिस्ट व्यवहारांचे संपूर्ण ऑडिट',
+    table: {
+      medicine: 'औषध',
+      stock: 'साठा',
+      status: 'स्थिती',
+      patient: 'रुग्ण',
+      daysLeft: 'दिवस शिल्लक',
+      orderId: 'ऑर्डर आयडी',
+      date: 'तारीख'
+    },
+    status: {
+      out: 'संपले',
+      low: 'कमी',
+      healthy: 'पुरेसा'
+    },
+    noAlerts: 'कोणतीही गंभीर रिफिल सूचना आढळली नाही'
+  }
+};
 
 type DashboardProps = {
   data: {
@@ -35,6 +86,10 @@ type DashboardProps = {
 export function AdminDashboard({ data }: DashboardProps) {
   const [mounted, setMounted] = useState(false);
   const router = useRouter();
+  const { language } = useFirebase();
+
+  const lang = (language as 'EN' | 'MR') || 'EN';
+  const t = translations[lang];
 
   useEffect(() => {
     setMounted(true);
@@ -43,7 +98,7 @@ export function AdminDashboard({ data }: DashboardProps) {
   if (!mounted) return null;
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString();
+    return new Date(dateStr).toLocaleDateString(lang === 'MR' ? 'mr-IN' : 'en-US');
   };
 
   const handleRefresh = () => {
@@ -54,26 +109,25 @@ export function AdminDashboard({ data }: DashboardProps) {
     <div className="space-y-8">
       <div className="flex justify-end">
         <Button variant="outline" size="sm" onClick={handleRefresh} className="gap-2 font-bold text-xs">
-          <RefreshCcw className="h-3.5 w-3.5" /> Force Refresh
+          <RefreshCcw className="h-3.5 w-3.5" /> {t.refresh}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Inventory Table */}
         <Card className="shadow-lg border-none bg-card/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-[#1E293B]">
-              <Activity className="h-5 w-5 text-primary" /> Inventory Status
+              <Activity className="h-5 w-5 text-primary" /> {t.inventoryTitle}
             </CardTitle>
-            <CardDescription>Real-time stock levels across all medicines</CardDescription>
+            <CardDescription>{t.inventorySub}</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Medicine</TableHead>
-                  <TableHead>Stock</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{t.table.medicine}</TableHead>
+                  <TableHead>{t.table.stock}</TableHead>
+                  <TableHead>{t.table.status}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -85,11 +139,11 @@ export function AdminDashboard({ data }: DashboardProps) {
                     <TableCell className="font-mono font-bold">{m.stock_qty} {m.unit}</TableCell>
                     <TableCell>
                       {m.stock_qty <= 0 ? (
-                        <Badge variant="destructive">Out</Badge>
+                        <Badge variant="destructive">{t.status.out}</Badge>
                       ) : m.stock_qty < m.reorder_threshold ? (
-                        <Badge className="bg-orange-500 text-white">Low</Badge>
+                        <Badge className="bg-orange-500 text-white">{t.status.low}</Badge>
                       ) : (
-                        <Badge className="bg-green-600 text-white">Healthy</Badge>
+                        <Badge className="bg-green-600 text-white">{t.status.healthy}</Badge>
                       )}
                     </TableCell>
                   </TableRow>
@@ -99,28 +153,27 @@ export function AdminDashboard({ data }: DashboardProps) {
           </CardContent>
         </Card>
 
-        {/* Refill Alerts */}
         <Card className="shadow-lg border-none bg-card/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-orange-600">
-              <ArrowDownToLine className="h-5 w-5" /> Predictive Refill Alerts
+              <ArrowDownToLine className="h-5 w-5" /> {t.refillsTitle}
             </CardTitle>
-            <CardDescription>Patients needing refills based on clinical cycle</CardDescription>
+            <CardDescription>{t.refillsSub}</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Patient</TableHead>
-                  <TableHead>Medicine</TableHead>
-                  <TableHead>Days Left</TableHead>
+                  <TableHead>{t.table.patient}</TableHead>
+                  <TableHead>{t.table.medicine}</TableHead>
+                  <TableHead>{t.table.daysLeft}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.refillAlerts.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={3} className="text-center py-12 text-muted-foreground italic">
-                      No critical refill alerts found
+                      {t.noAlerts}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -140,23 +193,22 @@ export function AdminDashboard({ data }: DashboardProps) {
         </Card>
       </div>
 
-      {/* Order Log */}
       <Card className="shadow-lg border-none bg-card/50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-[#1E293B]">
-            <ClipboardList className="h-5 w-5 text-primary" /> Recent Transaction Log
+            <ClipboardList className="h-5 w-5 text-primary" /> {t.ordersTitle}
           </CardTitle>
-          <CardDescription>Full audit of autonomous and manual pharmacist transactions</CardDescription>
+          <CardDescription>{t.ordersSub}</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Order ID</TableHead>
-                <TableHead>Patient</TableHead>
-                <TableHead>Medicine</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t.table.orderId}</TableHead>
+                <TableHead>{t.table.patient}</TableHead>
+                <TableHead>{t.table.medicine}</TableHead>
+                <TableHead>{t.table.date}</TableHead>
+                <TableHead>{t.table.status}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

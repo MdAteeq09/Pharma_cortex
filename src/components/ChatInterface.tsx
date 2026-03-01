@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
@@ -177,7 +176,7 @@ function OrderCard({ details, orderId, lang }: { details: Message['orderDetails'
       <div className="flex items-center justify-between text-xs pt-1">
         <div className="flex items-center gap-1.5 text-slate-500">
           <Truck className="h-3.5 w-3.5" />
-          <span>{t.arriving}: {new Date(details.deliveryDate).toLocaleDateString()}</span>
+          <span>{t.arriving}: {new Date(details.deliveryDate).toLocaleDateString(lang === 'MR' ? 'mr-IN' : 'en-US')}</span>
         </div>
         <div className="font-extrabold text-slate-900">
           {t.total}: ${details.totalPrice.toFixed(2)}
@@ -204,7 +203,6 @@ export function ChatInterface() {
   const [currentTraceUrl, setCurrentTraceUrl] = useState<string>('');
   const [isListening, setIsListening] = useState(false);
   
-  // Manual Order State
   const [isManualOrderOpen, setIsManualOrderOpen] = useState(false);
   const [inventory, setInventory] = useState<any[]>([]);
   const [selectedMedId, setSelectedMedId] = useState('');
@@ -233,13 +231,18 @@ export function ChatInterface() {
   useEffect(() => {
     setMounted(true);
     setReasoningSteps(INITIAL_STEPS);
-    setMessages([
-      { 
-        role: 'assistant', 
-        content: t.welcome,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      }
-    ]);
+    
+    // Only reset messages if we're initializing or switching from zero
+    if (messages.length === 0) {
+      setMessages([
+        { 
+          role: 'assistant', 
+          content: t.welcome,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+    }
+    
     setDisplayTraceId(`tr-${Date.now().toString().slice(-6)}`);
 
     const effectiveId = user?.uid || 'patient123';
@@ -270,7 +273,6 @@ export function ChatInterface() {
     scrollToBottom();
   }, [messages, isLoading, scrollToBottom]);
 
-  // Voice Recognition Logic
   const toggleListening = () => {
     if (isListening) {
       setIsListening(false);

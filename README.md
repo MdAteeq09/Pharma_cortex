@@ -20,7 +20,7 @@ Welcome to the future of pharmaceutical care. CuraCare AI is an intelligent, aut
 - **Prescription Parsing**: Converts photos of physical prescriptions into structured clinical data (medicineId, dosage, qty).
 - **Multilingual Support**: High-accuracy natural language processing in both **English** and **Marathi**.
 
-## 🛠 Enterprise Tech Stack
+## 🛠 Enterprise-Grade Tech Stack
 - **Framework**: [Next.js 15 (App Router)](https://nextjs.org/) using Server Actions for type-safe backend communication.
 - **AI Orchestration**: [Firebase Genkit 1.x](https://firebase.google.com/docs/genkit) - manages tool-calling logic and schema validation.
 - **Intelligence**: [Google Gemini 1.5 Flash](https://ai.google.dev/) - utilized for high-speed reasoning and multimodal processing.

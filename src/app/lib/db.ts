@@ -1,3 +1,4 @@
+
 export type Medicine = {
   id: string;
   name: string;
@@ -145,20 +146,30 @@ export const db = {
     globalStore.orders.push(order);
     return order;
   },
+  /**
+   * PREDICTIVE REFILL INTELLIGENCE FORMULA
+   * 1. Days Covered = Quantity Purchased / Daily Dosage (Defaulting to 1 for prototype)
+   * 2. Exhaustion Date = Purchase Date + Days Covered
+   * 3. Alert Trigger = Exhaustion Date - 2 Days
+   */
   calculateRefills: (patientId: string): RefillAlert[] => {
     const patient = db.getPatient(patientId);
     if (!patient) return [];
+    
     const history = db.getPatientHistory(patientId);
     return history.map(order => {
       const med = db.getMedicine(order.medicine_id);
       if (!med) return null;
       
-      const dosagePerDay = 1; 
-      const daysCovered = order.qty / dosagePerDay;
-      const purchaseDate = new Date(order.date);
-      const exhaustionDate = new Date(purchaseDate.getTime() + daysCovered * 24 * 60 * 60 * 1000);
-      const today = new Date();
+      // Clinical Assumption: 1 unit per day unless specified.
+      // In a production system, this would be extracted from order metadata.
+      const dailyDosage = 1; 
+      const daysCovered = order.qty / dailyDosage;
       
+      const purchaseDate = new Date(order.date);
+      const exhaustionDate = new Date(purchaseDate.getTime() + (daysCovered * 24 * 60 * 60 * 1000));
+      
+      const today = new Date();
       const diffTime = exhaustionDate.getTime() - today.getTime();
       const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       
@@ -168,6 +179,7 @@ export const db = {
         medicine_name: med.name,
         days_left: daysLeft,
         exhaustion_date: exhaustionDate.toISOString(),
+        // Trigger alert exactly 2 days before exhaustion
         alert: daysLeft <= 2
       };
     }).filter(Boolean) as RefillAlert[];

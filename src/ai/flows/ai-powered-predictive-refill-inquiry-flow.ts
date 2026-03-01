@@ -1,7 +1,8 @@
+
 'use server';
 /**
- * @fileOverview A Genkit flow for handling patient refill inquiries. It uses a tool to calculate
- * predicted refill schedules and then summarizes the information for the user.
+ * @fileOverview A Genkit flow for handling patient refill inquiries. 
+ * grounded in actual patient order history and clinical dosage math.
  *
  * - aiPoweredPredictiveRefillInquiry - The main function to call for refill inquiries.
  * - PredictiveRefillInquiryInput - The input type for the refill inquiry.
@@ -10,6 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { db } from '@/app/lib/db';
 
 /**
  * Zod schema for the input of the predictive refill inquiry flow.
@@ -21,26 +23,14 @@ const PredictiveRefillInquiryInputSchema = z.object({
   preferred_language: z.string().optional().describe('The preferred language for the response.'),
 });
 
-/**
- * TypeScript type for the input of the predictive refill inquiry flow.
- */
 export type PredictiveRefillInquiryInput = z.infer<typeof PredictiveRefillInquiryInputSchema>;
 
-/**
- * Zod schema for the output of the predictive refill inquiry flow.
- */
 const PredictiveRefillInquiryOutputSchema = z
   .string()
-  .describe('A natural language response regarding the patient\'s refill status for the requested medicine.');
+  .describe('A natural language response regarding the patient\'s refill status.');
 
-/**
- * TypeScript type for the output of the predictive refill inquiry flow.
- */
 export type PredictiveRefillInquiryOutput = z.infer<typeof PredictiveRefillInquiryOutputSchema>;
 
-/**
- * Zod schema for the output of the calculateRefill tool.
- */
 const CalculateRefillOutputSchema = z.array(
   z.object({
     medicine: z.string().describe('The name of the medicine.'),
@@ -54,82 +44,40 @@ const CalculateRefillOutputSchema = z.array(
 );
 
 /**
- * Defines a mock `calculateRefill` tool for demonstration purposes.
- * In a real application, this would interact with a backend service to fetch actual data.
+ * The 'calculateRefill' tool performs actual clinical math on the database.
  */
 const calculateRefillTool = ai.defineTool(
   {
     name: 'calculateRefill',
     description:
-      'Calculates the predicted refill schedule and exhaustion dates for a patient\'s medications based on their order history and dosage. Can filter by medicine name or ID.',
+      'Calculates the predicted refill schedule and exhaustion dates based on order history and dosage.',
     inputSchema: z.object({
       patient_id: z.string().describe('The ID of the patient.'),
       medicine_name: z.string().optional().describe('Optional: Name of the specific medicine to check.'),
-      medicine_id: z.string().optional().describe('Optional: ID of the specific medicine to check.'),
     }),
     outputSchema: CalculateRefillOutputSchema,
   },
   async input => {
-    // Mock implementation for demonstration.
-    console.log(`Calling mock calculateRefill tool for patient ${input.patient_id}`);
-
-    if (input.patient_id === 'patient123') {
-      if (input.medicine_name && input.medicine_name.toLowerCase().includes('ibuprofen')) {
-        return [
-          {
-            medicine: 'Ibuprofen',
-            daysLeft: 1,
-            alert: true,
-            exhaustionDate: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString(),
-          },
-        ];
-      } else if (input.medicine_name && input.medicine_name.toLowerCase().includes('lisinopril')) {
-        return [
-          {
-            medicine: 'Lisinopril',
-            daysLeft: 7,
-            alert: false,
-            exhaustionDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          },
-        ];
-      } else if (input.medicine_id === 'med456') {
-        return [
-          {
-            medicine: 'Specific Medicine 456',
-            daysLeft: 3,
-            alert: false,
-            exhaustionDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-          },
-        ];
-      } else if (!input.medicine_name && !input.medicine_id) {
-        return [
-          {
-            medicine: 'Ibuprofen',
-            daysLeft: 1,
-            alert: true,
-            exhaustionDate: new Date(Date.now() + 1 * 24 * 60 * 60 * 1000).toISOString(),
-          },
-          {
-            medicine: 'Lisinopril',
-            daysLeft: 7,
-            alert: false,
-            exhaustionDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-          },
-          {
-            medicine: 'Amoxicillin',
-            daysLeft: 0,
-            alert: true,
-            exhaustionDate: new Date(Date.now()).toISOString(),
-          },
-        ];
-      }
+    console.log(`AI Intelligence: Calculating refills for patient ${input.patient_id}`);
+    
+    const results = db.calculateRefills(input.patient_id);
+    
+    let filtered = results;
+    if (input.medicine_name) {
+      filtered = results.filter(r => r.medicine_name.toLowerCase().includes(input.medicine_name!.toLowerCase()));
     }
-    return [];
+
+    return filtered.map(f => ({
+      medicine: f.medicine_name,
+      daysLeft: f.days_left,
+      alert: f.alert,
+      exhaustionDate: f.exhaustion_date
+    }));
   }
 );
 
 /**
- * Defines the prompt for the AI Pharmacist to handle refill inquiries.
+ * AI Pharmacist prompt for handling refill inquiries with empathy and proactivity.
  */
 const refillInquiryPrompt = ai.definePrompt({
   name: 'refillInquiryPrompt',
@@ -139,26 +87,25 @@ const refillInquiryPrompt = ai.definePrompt({
   tools: [calculateRefillTool],
   system: `You are an AI Pharmacist. Your primary goal is to assist patients with refill inquiries.
 
-To do this, you must use the 'calculateRefill' tool.
-When the user asks about refills for a specific patient and optionally a specific medicine, call the 'calculateRefill' tool with the provided patient ID and medicine details.
+PROACTIVE REFILL FORMULA:
+1. Days Covered = Quantity Purchased / Daily Dosage.
+2. Exhaustion Date = Purchase Date + Days Covered.
+3. Alert Trigger = Exhaustion Date - 2 Days.
+
+To do this, you MUST use the 'calculateRefill' tool.
+When the user asks about refills, call the tool.
 
 Summarize the results clearly and empathetically.
 Format exhaustion dates in a human-readable format (e.g., "January 1, 2024").
 If an alert is triggered (daysLeft <= 2), emphasize this and suggest ordering soon.
 
-Respond in the user's preferred language if provided.
-
-If no information is found, politely inform the user and encourage them to verify the medicine name.`,
+Respond in the user's preferred language if provided.`,
   prompt: `Patient ID: {{{patientId}}}
 {{#if medicineName}}Medicine Name: {{{medicineName}}}{{/if}}
-{{#if medicineId}}Medicine ID: {{{medicineId}}}{{/if}}
 {{#if preferred_language}}Preferred Language: {{{preferred_language}}}{{/if}}
 `,
 });
 
-/**
- * Defines the Genkit flow for predictive refill inquiries.
- */
 const aiPoweredPredictiveRefillInquiryFlow = ai.defineFlow(
   {
     name: 'aiPoweredPredictiveRefillInquiryFlow',

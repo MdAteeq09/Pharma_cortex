@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Medicine": {
@@ -95,49 +96,45 @@
         "webhookDispatched"
       ]
     },
-    "OrderHistory": {
+    "RefillAlert": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "OrderHistory",
+      "title": "RefillAlert",
       "type": "object",
-      "description": "A historical record of patient medicine purchases, primarily used for predictive refill calculations. This entity may contain pre-existing data loaded from a master file or derived from processed orders.",
+      "description": "A predictive alert triggered when a patient is estimated to be within 2 days of running out of a medication.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for this specific historical purchase record."
+          "description": "Unique identifier for the alert."
         },
         "patientId": {
           "type": "string",
-          "description": "Identifier for the patient associated with this historical purchase. (Relationship: Patient 1:N OrderHistory)"
+          "description": "The ID of the patient."
         },
-        "medicineId": {
+        "medicineName": {
           "type": "string",
-          "description": "Reference to the Medicine that was purchased in this historical record. (Relationship: Medicine 1:N OrderHistory)"
+          "description": "The name of the medication."
         },
-        "orderId": {
+        "exhaustionDate": {
           "type": "string",
-          "description": "Optional reference to the original Order if this history record originated from a processed order. Can be null for pre-loaded historical data. (Relationship: Order 1:0..1 OrderHistory)"
-        },
-        "quantityPurchased": {
-          "type": "number",
-          "description": "The quantity of medicine purchased in this historical record."
-        },
-        "purchaseDate": {
-          "type": "string",
-          "description": "The date and time when this historical purchase occurred.",
+          "description": "The estimated date of exhaustion.",
           "format": "date-time"
         },
-        "dosageAtPurchase": {
-          "type": "string",
-          "description": "The dosage information of the medicine at the time of this historical purchase, critical for accurate refill predictions."
+        "daysLeft": {
+          "type": "number",
+          "description": "Number of days remaining until exhaustion."
+        },
+        "isCritical": {
+          "type": "boolean",
+          "description": "True if the user has 2 or fewer days of supply remaining."
         }
       },
       "required": [
         "id",
         "patientId",
-        "medicineId",
-        "quantityPurchased",
-        "purchaseDate",
-        "dosageAtPurchase"
+        "medicineName",
+        "exhaustionDate",
+        "daysLeft",
+        "isCritical"
       ]
     }
   },
@@ -156,7 +153,7 @@
           "schema": {
             "$ref": "#/backend/entities/Medicine"
           },
-          "description": "Stores details and stock levels for all pharmaceutical medicines. Designed for public read access to support inventory display, with write operations restricted to administrators. No specific denormalization for authorization is required within the document itself, as access is global or role-based.",
+          "description": "Stores details and stock levels for all pharmaceutical medicines.",
           "params": [
             {
               "name": "medicineId",
@@ -172,11 +169,11 @@
           "schema": {
             "$ref": "#/backend/entities/Order"
           },
-          "description": "Represents a single order placed by a patient. This subcollection is owned by the respective patient. The 'patientId' field within each document denormalizes the ownership context, enabling authorization independence by matching 'request.auth.uid' with the path parameter and document field.",
+          "description": "Represents a single order placed by a patient.",
           "params": [
             {
               "name": "patientId",
-              "description": "The unique identifier of the patient who owns this order (matches request.auth.uid for secure access)."
+              "description": "The unique identifier of the patient."
             },
             {
               "name": "orderId",
@@ -186,26 +183,25 @@
         }
       },
       {
-        "path": "/users/{patientId}/orderHistory/{historyId}",
+        "path": "/users/{patientId}/refill_alerts/{alertId}",
         "definition": {
-          "entityName": "OrderHistory",
+          "entityName": "RefillAlert",
           "schema": {
-            "$ref": "#/backend/entities/OrderHistory"
+            "$ref": "#/backend/entities/RefillAlert"
           },
-          "description": "Stores a historical record of medicine purchases for a specific patient. This subcollection is owned by the respective patient. The 'patientId' field within each document denormalizes the ownership context, enabling authorization independence by matching 'request.auth.uid' with the path parameter and document field, crucial for predictive refill calculations.",
+          "description": "Stores predictive refill alerts for a specific patient.",
           "params": [
             {
               "name": "patientId",
-              "description": "The unique identifier of the patient to whom this order history record belongs (matches request.auth.uid for secure access)."
+              "description": "The patient who owns this alert."
             },
             {
-              "name": "historyId",
-              "description": "The unique identifier for this specific historical purchase record."
+              "name": "alertId",
+              "description": "Unique identifier for the alert."
             }
           ]
         }
       }
-    ],
-    "reasoning": "The Firestore structure for CuraCare AI is designed to be secure, scalable, and debuggable by strictly adhering to the core design principles. This involves strategic pathing, denormalization of authorization context, and clear segregation of data.\n\n**Authorization Independence (CRITICAL):**\nThis design prioritizes authorization independence to eliminate `get()` calls within security rules and enable atomic operations. \n*   **User-Specific Data (`Order`, `OrderHistory`):** For all patient-owned data, a hierarchical path structure `/users/{patientId}/<collectionName>/{documentId}` is used. Each `Order` and `OrderHistory` document includes a `patientId` field, which is denormalized directly into the document itself and matches the `{patientId}` wildcard in the path. This allows security rules to directly compare `request.auth.uid` with the `patientId` in the document or the path, e.g., `request.auth.uid == patientId` or `request.auth.uid == resource.data.patientId`. This eliminates any need to `get()` a parent `User` document to verify ownership.\n*   **Global Data (`Medicine`):** The `/medicines` collection is a top-level collection. Its authorization (public read, admin write) is self-contained and does not depend on data from other collections via `get()` calls.\n*   **Global Roles (Admin):** While not explicitly listed in `firestorePaths` due to schema constraints, administrative roles are conceptually managed via a dedicated top-level collection, `/roles_admin/{uid}`. An admin's authorization would be determined by the mere existence of a document at `/roles_admin/$(request.auth.uid)`. This 'existence over content' approach ensures role checks are simple and atomic, avoiding complex `get()` operations on user profiles.\n\n**QAPs (Rules are not Filters):**\nThis structure enables secure and efficient `list` operations:\n*   **Global Inventory (`/medicines`):** This collection is designed for public read access, supporting the `GET /inventory` endpoint. Rules can permit all authenticated and unauthenticated users to `list` documents in this collection, ensuring the client retrieves only what it's authorized to see (which is all items).\n*   **Patient-Specific Data (`/users/{patientId}/orders`, `/users/{patientId}/orderHistory`):** For patient-specific data such as orders and order history (supporting `GET /user-history/{patient}` and `GET /refill-alerts`), the path-based ownership is key. Security rules will enforce `allow list: if request.auth.uid == patientId;`. This ensures that a user can only `list` documents within their own `/users/{patientId}` subcollections, preventing data leakage and enabling efficient queries without the need for client-side filtering or inefficient database scans based on permissions.\n\n**Structural Segregation & Access Modeling:**\n*   **Homogeneous Security Posture:** Each collection or subcollection maintains a homogeneous security posture. `/medicines` is globally readable. `/users/{patientId}/orders` and `/users/{patientId}/orderHistory` are strictly owned by the respective patient (or accessible by an administrator).\n*   **Path-Based Ownership:** The `/users/{patientId}/` prefix consistently identifies data belonging to a specific patient, making ownership-based rules straightforward.\n*   **Global Roles:** Administrative access, crucial for `POST /update-inventory` and `GET /admin/dashboard`, is managed by checking for the existence of documents in a dedicated `/roles_admin` collection.\n\n**Data Clarity and Predictability:**\n*   **Explicit State Modeling:** The `Order` entity uses a clear `status` field (e.g., 'pending', 'dispatched') for explicit state management. \n*   **Predictable Schema:** Fields like `patientId`, `medicineId`, and `ownerId` are consistently named and used for authorization and relationships.\n*   **Radical Consistency:** Wildcards are descriptive (e.g., `{patientId}`, `{medicineId}`)."
+    ]
   }
 }

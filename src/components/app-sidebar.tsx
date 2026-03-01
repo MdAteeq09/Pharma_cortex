@@ -8,7 +8,7 @@ import {
   Package,
   Bell,
   History,
-  Pill,
+  Tablets,
   Settings,
   LogOut,
   User,
@@ -48,7 +48,7 @@ export function AppSidebar() {
       <SidebarHeader className="h-16 flex items-center px-4">
         <Link href="/" className="flex items-center gap-2">
           <div className="bg-primary p-2 rounded-lg text-white">
-            <Pill className="h-6 w-6" />
+            <Tablets className="h-6 w-6" />
           </div>
           <span className="text-xl font-bold tracking-tight truncate group-data-[collapsible=icon]:hidden">
             CuraCare <span className="text-primary/70">AI</span>

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
-import { Pill, Loader2, AlertCircle } from 'lucide-react';
+import { Tablets, Loader2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function LoginPage() {
@@ -37,7 +37,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md shadow-xl border-none">
         <CardHeader className="space-y-4 text-center">
           <div className="mx-auto bg-primary p-3 rounded-2xl w-fit shadow-lg shadow-primary/20">
-            <Pill className="h-8 w-8 text-white" />
+            <Tablets className="h-8 w-8 text-white" />
           </div>
           <div className="space-y-2">
             <CardTitle className="text-2xl font-bold tracking-tight">Welcome Back</CardTitle>

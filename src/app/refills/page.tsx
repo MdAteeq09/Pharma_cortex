@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -5,7 +6,7 @@ import { getDashboardData, getRefillAlerts } from '@/app/actions/pharmacy';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Bell, Calendar, User, Clock, Loader2, Pill } from 'lucide-react';
+import { Bell, Calendar, User, Clock, Loader2, Tablets } from 'lucide-react';
 import { useFirebase } from '@/firebase/provider';
 import { RefillAlert } from '@/app/lib/db';
 import { cn } from '@/lib/utils';
@@ -114,7 +115,7 @@ export default function RefillsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {alerts.length === 0 ? (
           <div className="col-span-full py-20 text-center text-muted-foreground bg-white border border-dashed rounded-xl flex flex-col items-center gap-4">
-            <Pill className="h-10 w-10 text-slate-200" />
+            <Tablets className="h-10 w-10 text-slate-200" />
             <div>
               <h3 className="text-lg font-bold text-slate-600">{t.noRefills}</h3>
               <p className="text-sm">{t.noRefillsSub}</p>

@@ -1,8 +1,9 @@
+
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MessageSquare, Package, Bell, History, Pill, LogOut, ShieldAlert, Languages } from 'lucide-react';
+import { MessageSquare, Package, Bell, History, Tablets, LogOut, ShieldAlert, Languages } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useFirebase, useLogout } from '@/firebase/provider';
@@ -72,7 +73,7 @@ export function Navbar() {
       <header className="border-b px-8 py-4 flex items-center justify-center bg-white">
         <div className="flex items-center gap-3">
           <div className="bg-[#4D67F6] p-2 rounded-lg text-white shadow-lg">
-            <Pill className="h-6 w-6" />
+            <Tablets className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-[#1E293B]">CuraCare AI</h1>
         </div>
@@ -96,7 +97,7 @@ export function Navbar() {
       <header className="border-b px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="bg-[#4D67F6] p-2 rounded-lg text-white shadow-lg">
-            <Pill className="h-6 w-6" />
+            <Tablets className="h-6 w-6" />
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight text-[#1E293B]">{t.brand}</h1>

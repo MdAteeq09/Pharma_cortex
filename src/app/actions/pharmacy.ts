@@ -5,6 +5,7 @@ import { db, Order } from '@/app/lib/db';
 import { automatedPrescriptionOrdering } from '@/ai/flows/automated-prescription-ordering-flow';
 import { aiPoweredPredictiveRefillInquiry } from '@/ai/flows/ai-powered-predictive-refill-inquiry-flow';
 import { getTraceUrl } from '@/ai/langfuse';
+import { revalidatePath } from 'next/cache';
 
 export async function getInventory() {
   return db.getMedicines();
@@ -26,7 +27,7 @@ export async function getDashboardData() {
   const medicines = db.getMedicines();
   const lowStock = medicines.filter(m => m.stock_qty < m.reorder_threshold);
   const orders = db.getOrders();
-  const patients = ['patient123', 'patient456']; 
+  const patients = ['patient123']; 
   const refillAlerts = patients.flatMap(p => db.calculateRefills(p)).filter(a => a.alert);
   
   return {
@@ -75,6 +76,12 @@ export async function chatAction(
       preferred_language: preferredLanguage
     });
 
+    // Revalidate dashboard and inventory views
+    revalidatePath('/admin');
+    revalidatePath('/inventory');
+    revalidatePath('/orders');
+    revalidatePath('/refills');
+
     return {
       response: result.response,
       trace_url,
@@ -94,6 +101,8 @@ export async function chatAction(
 
 export async function updateInventory(medicineId: string, qtyToReduce: number) {
   const newQty = db.updateStock(medicineId, qtyToReduce);
+  revalidatePath('/admin');
+  revalidatePath('/inventory');
   return { new_stock_qty: newQty };
 }
 
@@ -120,6 +129,12 @@ export async function createManualOrderAction(patientId: string, medicineId: str
 
   db.addOrder(order);
   db.updateStock(medicineId, quantity);
+
+  // Revalidate dashboard and inventory views
+  revalidatePath('/admin');
+  revalidatePath('/inventory');
+  revalidatePath('/orders');
+  revalidatePath('/refills');
 
   return {
     order_id: orderId,

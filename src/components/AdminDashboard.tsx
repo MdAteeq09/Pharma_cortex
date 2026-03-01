@@ -13,15 +13,15 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
-  AlertTriangle, 
-  Package, 
-  ClipboardList, 
   Activity,
+  ClipboardList, 
   ArrowDownToLine,
   CheckCircle2,
-  Clock
+  RefreshCcw
 } from 'lucide-react';
 import { Medicine, Order, RefillAlert } from '@/app/lib/db';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 type DashboardProps = {
   data: {
@@ -34,6 +34,7 @@ type DashboardProps = {
 
 export function AdminDashboard({ data }: DashboardProps) {
   const [mounted, setMounted] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setMounted(true);
@@ -45,13 +46,23 @@ export function AdminDashboard({ data }: DashboardProps) {
     return new Date(dateStr).toLocaleDateString();
   };
 
+  const handleRefresh = () => {
+    router.refresh();
+  };
+
   return (
     <div className="space-y-8">
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" onClick={handleRefresh} className="gap-2 font-bold text-xs">
+          <RefreshCcw className="h-3.5 w-3.5" /> Force Refresh
+        </Button>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Inventory Table */}
         <Card className="shadow-lg border-none bg-card/50">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-[#1E293B]">
               <Activity className="h-5 w-5 text-primary" /> Inventory Status
             </CardTitle>
             <CardDescription>Real-time stock levels across all medicines</CardDescription>
@@ -68,13 +79,15 @@ export function AdminDashboard({ data }: DashboardProps) {
               <TableBody>
                 {data.medicines.map((m) => (
                   <TableRow key={m.id} className={m.stock_qty < m.reorder_threshold ? "bg-destructive/5" : ""}>
-                    <TableCell className="font-medium">{m.name}</TableCell>
-                    <TableCell>{m.stock_qty} {m.unit}</TableCell>
+                    <TableCell className="font-medium">
+                      {m.name} <span className="text-[10px] text-muted-foreground ml-1">({m.dosage})</span>
+                    </TableCell>
+                    <TableCell className="font-mono font-bold">{m.stock_qty} {m.unit}</TableCell>
                     <TableCell>
                       {m.stock_qty <= 0 ? (
                         <Badge variant="destructive">Out</Badge>
                       ) : m.stock_qty < m.reorder_threshold ? (
-                        <Badge className="bg-orange-500">Low</Badge>
+                        <Badge className="bg-orange-500 text-white">Low</Badge>
                       ) : (
                         <Badge className="bg-green-600 text-white">Healthy</Badge>
                       )}
@@ -92,7 +105,7 @@ export function AdminDashboard({ data }: DashboardProps) {
             <CardTitle className="flex items-center gap-2 text-orange-600">
               <ArrowDownToLine className="h-5 w-5" /> Predictive Refill Alerts
             </CardTitle>
-            <CardDescription>Patients needing refills within 48 hours</CardDescription>
+            <CardDescription>Patients needing refills based on clinical cycle</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -106,16 +119,18 @@ export function AdminDashboard({ data }: DashboardProps) {
               <TableBody>
                 {data.refillAlerts.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center py-8 text-muted-foreground italic">
+                    <TableCell colSpan={3} className="text-center py-12 text-muted-foreground italic">
                       No critical refill alerts found
                     </TableCell>
                   </TableRow>
                 ) : (
                   data.refillAlerts.map((alert, i) => (
-                    <TableRow key={i} className="bg-orange-50">
+                    <TableRow key={i} className={alert.days_left <= 2 ? "bg-orange-50" : ""}>
                       <TableCell className="font-medium">{alert.patient_name}</TableCell>
                       <TableCell>{alert.medicine_name}</TableCell>
-                      <TableCell className="font-bold text-orange-700">{alert.days_left}d</TableCell>
+                      <TableCell className={alert.days_left <= 2 ? "font-bold text-destructive" : "font-bold text-orange-700"}>
+                        {alert.days_left}d
+                      </TableCell>
                     </TableRow>
                   ))
                 )}
@@ -128,31 +143,33 @@ export function AdminDashboard({ data }: DashboardProps) {
       {/* Order Log */}
       <Card className="shadow-lg border-none bg-card/50">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-[#1E293B]">
             <ClipboardList className="h-5 w-5 text-primary" /> Recent Transaction Log
           </CardTitle>
-          <CardDescription>Audit of autonomous pharmacist transactions</CardDescription>
+          <CardDescription>Full audit of autonomous and manual pharmacist transactions</CardDescription>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Order ID</TableHead>
-                <TableHead>Patient ID</TableHead>
+                <TableHead>Patient</TableHead>
                 <TableHead>Medicine</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.orders.slice(0, 5).map((order) => (
+              {data.orders.slice(0, 8).map((order) => (
                 <TableRow key={order.id}>
                   <TableCell className="font-mono text-xs font-bold">{order.id}</TableCell>
-                  <TableCell className="font-mono text-xs">{order.patient_id}</TableCell>
-                  <TableCell>{data.medicines.find(m => m.id === order.medicine_id)?.name}</TableCell>
-                  <TableCell>{formatDate(order.date)}</TableCell>
+                  <TableCell className="text-xs font-medium">
+                    {order.patient_id === 'patient123' ? 'John Doe' : order.patient_id.slice(0, 8)}
+                  </TableCell>
+                  <TableCell className="text-xs">{data.medicines.find(m => m.id === order.medicine_id)?.name}</TableCell>
+                  <TableCell className="text-xs">{formatDate(order.date)}</TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-1 text-green-600 text-xs font-bold uppercase">
+                    <div className="flex items-center gap-1.5 text-green-600 text-[10px] font-extrabold uppercase tracking-wider">
                       <CheckCircle2 className="h-3 w-3" /> {order.status}
                     </div>
                   </TableCell>

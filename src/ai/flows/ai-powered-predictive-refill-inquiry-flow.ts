@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A Genkit flow for handling patient refill inquiries. It uses a tool to calculate
@@ -11,6 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 /**
  * Zod schema for the input of the predictive refill inquiry flow.
@@ -134,7 +134,7 @@ const calculateRefillTool = ai.defineTool(
  */
 const refillInquiryPrompt = ai.definePrompt({
   name: 'refillInquiryPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: {schema: PredictiveRefillInquiryInputSchema},
   output: {schema: PredictiveRefillInquiryOutputSchema},
   tools: [calculateRefillTool],

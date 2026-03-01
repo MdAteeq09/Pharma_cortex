@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview CuraCare AI Autonomous Clinical Pharmacist with Mandatory Langfuse Observability.
@@ -11,6 +10,7 @@ import { z } from 'zod';
 import { db } from '@/app/lib/db';
 import { langfuse } from '@/ai/langfuse';
 import { sendOrderEmail } from '@/app/lib/email-service';
+import { gemini15Flash } from '@genkit-ai/google-genai';
 
 // --- Schema Definitions ---
 
@@ -200,7 +200,7 @@ const send_confirmation_email = ai.defineTool(
 
 const autonomousPharmacistPrompt = ai.definePrompt({
   name: 'autonomousPharmacistPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: gemini15Flash,
   input: { schema: AutomatedPrescriptionOrderingInputSchema },
   output: { schema: AutonomousPharmacistOutputSchema },
   tools: [

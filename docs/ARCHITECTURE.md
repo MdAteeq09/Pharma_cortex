@@ -9,6 +9,8 @@ CuraCare AI is an enterprise-grade agentic healthcare system. It automates pharm
 - **Intelligence**: Google Gemini 1.5 Flash — utilized for high-speed clinical reasoning and large context processing.
 - **Data Layer**: Cloud Firestore — provides real-time state synchronization between patients and the warehouse.
 - **Observability**: Langfuse — provides a full audit trail (traces) for every pharmaceutical transaction.
+- **Communications**: Nodemailer — professional HTML email fulfillment notifications.
+- **Interface**: Web Speech API — high-accuracy speech-to-text for patient accessibility.
 - **Design System**: ShadCN UI & Tailwind CSS — ensures accessibility and responsive performance.
 
 ## 3. CORE ARCHITECTURAL PATTERNS
@@ -19,13 +21,16 @@ The AI is strictly forbidden from executing mutations (`create_order`) without f
 ### B. Conversational Ordering Engine
 We use an agentic "State Machine" pattern. The AI handles messy inputs (e.g., "Get me those blue pills again"), extracts the `medicineId` via tools, verifies clinical requirements, and requests a final "Confirmation" before updating the physical inventory.
 
-### C. API-Less Backend
-We eliminate the overhead of FastAPI or external REST servers by using Next.js Server Actions. This allows the AI flows to call database functions directly with shared TypeScript interfaces.
+### C. Atomic Fulfillment Sequence
+Once an order is confirmed, the system executes a non-blocking sequence:
+1. `create_order` & `update_inventory`.
+2. `trigger_webhook` to the warehouse.
+3. `send_confirmation_email` with professional clinical summaries.
 
 ### D. Observability & Auditability
 Every order record contains a `trace_id`. This links the physical order to the specific LLM reasoning chain in Langfuse, satisfying healthcare requirements for decision transparency.
 
-## 4. DATA MODEL (High Level)
+## 4. DATA MODEL
 - **Medicines**: Metadata, clinical descriptions, pricing, and stock levels.
 - **Patients**: Medical history and membership data.
 - **Orders**: Relational link between Patients and Medicines, including status and trace metadata.

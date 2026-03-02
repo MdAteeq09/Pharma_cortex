@@ -1,4 +1,3 @@
-
 import { getDashboardData } from '@/app/actions/pharmacy';
 import { 
   Table, 
@@ -10,27 +9,8 @@ import {
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tablets, AlertCircle, Layers, Package, BarChart3, PieChart } from 'lucide-react';
-import { 
-  Bar, 
-  BarChart, 
-  CartesianGrid, 
-  XAxis, 
-  YAxis, 
-  ResponsiveContainer,
-  Cell,
-  LabelList,
-  Pie,
-  PieChart as RePieChart
-} from 'recharts';
-import { 
-  ChartConfig, 
-  ChartContainer, 
-  ChartTooltip, 
-  ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent
-} from '@/components/ui/chart';
+import { Tablets, AlertCircle, Layers, Package } from 'lucide-react';
+import { InventoryAnalytics } from '@/components/InventoryAnalytics';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,40 +20,6 @@ export default async function InventoryPage() {
   const totalProducts = data.medicines.length;
   const totalUnits = data.medicines.reduce((acc, m) => acc + m.stock_qty, 0);
   const lowStockCount = data.lowStock.length;
-
-  // Data Processing for Category Chart
-  const categoryMap = data.medicines.reduce((acc, m) => {
-    acc[m.category] = (acc[m.category] || 0) + m.stock_qty;
-    return acc;
-  }, {} as Record<string, number>);
-
-  const categoryChartData = Object.entries(categoryMap)
-    .map(([category, stock]) => ({ category, stock }))
-    .sort((a, b) => b.stock - a.stock)
-    .slice(0, 6);
-
-  const categoryChartConfig = {
-    stock: {
-      label: "Units in Stock",
-      color: "hsl(var(--primary))",
-    },
-  } satisfies ChartConfig;
-
-  // Data Processing for Status Chart
-  const healthyCount = data.medicines.filter(m => m.stock_qty >= m.reorder_threshold && m.stock_qty > 0).length;
-  const outOfStockCount = data.medicines.filter(m => m.stock_qty <= 0).length;
-  
-  const statusChartData = [
-    { name: "Healthy", value: healthyCount, fill: "hsl(var(--primary))" },
-    { name: "Low Stock", value: lowStockCount, fill: "hsl(var(--destructive))" },
-    { name: "Out of Stock", value: "#94a3b8", fill: "#94a3b8" },
-  ];
-
-  const statusChartConfig = {
-    Healthy: { label: "Healthy", color: "hsl(var(--primary))" },
-    LowStock: { label: "Low Stock", color: "hsl(var(--destructive))" },
-    OutOfStock: { label: "Out of Stock", color: "#94a3b8" },
-  } satisfies ChartConfig;
 
   return (
     <div className="p-4 lg:p-8 space-y-8 max-w-7xl mx-auto">
@@ -132,63 +78,7 @@ export default async function InventoryPage() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="border-none shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary" /> Category Distribution
-            </CardTitle>
-            <CardDescription>Stock units available by top therapeutic categories.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ChartContainer config={categoryChartConfig} className="h-[300px] w-full">
-              <BarChart data={categoryChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis 
-                  dataKey="category" 
-                  tickLine={false} 
-                  axisLine={false} 
-                  tick={{ fontSize: 10, fill: '#64748b' }}
-                />
-                <YAxis hide />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="stock" fill="var(--color-stock)" radius={[4, 4, 0, 0]}>
-                  <LabelList dataKey="stock" position="top" style={{ fontSize: 10, fill: '#64748b', fontWeight: 'bold' }} />
-                </Bar>
-              </BarChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold flex items-center gap-2">
-              <PieChart className="h-5 w-5 text-primary" /> Stock Health Overview
-            </CardTitle>
-            <CardDescription>Distribution of product availability status.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center">
-            <ChartContainer config={statusChartConfig} className="h-[300px] w-full">
-              <RePieChart>
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Pie
-                  data={statusChartData}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={60}
-                  outerRadius={100}
-                  paddingAngle={5}
-                >
-                  {statusChartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.fill} />
-                  ))}
-                </Pie>
-                <ChartLegend content={<ChartLegendContent />} className="mt-8" />
-              </RePieChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
-      </div>
+      <InventoryAnalytics medicines={data.medicines} lowStockCount={lowStockCount} />
 
       <Card className="border-none shadow-lg">
         <CardHeader className="bg-slate-50/50 pb-4">

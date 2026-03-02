@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -51,7 +50,7 @@ export function AppSidebar() {
             <Tablets className="h-6 w-6" />
           </div>
           <span className="text-xl font-bold tracking-tight truncate group-data-[collapsible=icon]:hidden">
-            CuraCare <span className="text-primary/70">AI</span>
+            PharmaCortex <span className="text-primary/70">AI</span>
           </span>
         </Link>
       </SidebarHeader>

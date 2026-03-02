@@ -1,6 +1,6 @@
-# CuraCare AI: Agentic Pharmacy Portal
+# PharmaCortex: Agentic Pharmacy Portal
 
-Welcome to the future of pharmaceutical care. CuraCare AI is an intelligent, autonomous pharmacy management system that uses agentic AI to bridge the gap between patients and fulfillment.
+Welcome to the future of pharmaceutical care. PharmaCortex is an intelligent, autonomous pharmacy management system that uses agentic AI to bridge the gap between patients and fulfillment.
 
 ## 🚀 Core Architecture: Brain, Hands, Eyes
 

@@ -1,7 +1,7 @@
-# CuraCare AI: Enterprise Technical Architecture
+# PharmaCortex: Enterprise Technical Architecture
 
 ## 1. MISSION STATEMENT
-CuraCare AI is an enterprise-grade agentic healthcare system. It automates pharmaceutical inventory and patient order management using a "Clinical Safety Gate" pattern, ensuring LLM-based decisions are grounded in real-time database state and medical compliance.
+PharmaCortex is an enterprise-grade agentic healthcare system. It automates pharmaceutical inventory and patient order management using a "Clinical Safety Gate" pattern, ensuring LLM-based decisions are grounded in real-time database state and medical compliance.
 
 ## 2. THE CORE PILLARS (BRAIN, HANDS, EYES)
 

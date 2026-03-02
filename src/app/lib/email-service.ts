@@ -1,10 +1,9 @@
-
 'use server';
 
 import * as nodemailer from 'nodemailer';
 
 /**
- * @fileOverview Clinical email notification service for CuraCare AI.
+ * @fileOverview Clinical email notification service for PharmaCortex AI.
  * Handles the generation and dispatch of professional pharmaceutical order confirmations.
  */
 
@@ -90,11 +89,11 @@ export async function sendOrderEmail(data: OrderEmailData) {
             </div>
 
             <p style="font-size: 13px; color: #64748b; border-top: 1px solid #f1f5f9; pt: 16px;">
-              Your order was verified by CuraCare AI Clinical Pharmacist. You can track your order live in your dashboard.
+              Your order was verified by PharmaCortex AI Clinical Pharmacist. You can track your order live in your dashboard.
             </p>
           </div>
           <div class="footer">
-            &copy; 2024 CuraCare AI. Clinical precision in every dose.
+            &copy; 2024 PharmaCortex AI. Clinical precision in every dose.
           </div>
         </div>
       </body>
@@ -103,7 +102,7 @@ export async function sendOrderEmail(data: OrderEmailData) {
 
   try {
     const info = await transporter.sendMail({
-      from: '"CuraCare AI Pharmacist" <pharmacy@curacare.ai>',
+      from: '"PharmaCortex AI Pharmacist" <pharmacy@pharmacortex.ai>',
       to: data.to,
       subject: `Order Confirmed: ${data.medicineName} (${data.orderId})`,
       html: htmlTemplate,
@@ -113,7 +112,6 @@ export async function sendOrderEmail(data: OrderEmailData) {
     console.log(`Recipient: ${data.to}`);
     console.log(`Message ID: ${info.messageId}`);
     
-    // Log preview URL for testing purposes if using Ethereal
     const previewUrl = nodemailer.getTestMessageUrl(info);
     if (previewUrl) {
       console.log(`Preview URL: ${previewUrl}`);

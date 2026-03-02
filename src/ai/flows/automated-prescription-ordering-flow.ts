@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview PharmaCortex AI Autonomous Clinical Pharmacist with Mandatory Langfuse Observability.
@@ -152,8 +151,6 @@ const trigger_webhook = ai.defineTool(
     const span = langfuse.span({ name: 'trigger_webhook', input, traceId: input.trace_id });
     
     try {
-      // In a real environment, this would be an absolute URL. 
-      // For this prototype, we simulate the fetch to our own API route.
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:9002';
       const response = await fetch(`${baseUrl}/api/webhook/warehouse`, {
         method: 'POST',

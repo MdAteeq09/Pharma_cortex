@@ -47,7 +47,7 @@ export async function chatAction(
 ) {
   const trace_id = `tr-${Date.now().toString().slice(-6)}`;
   const trace_url = getTraceUrl(trace_id);
-  const lowerMsg = message.toLowerCase();
+  const lowerMsg = (message || '').toLowerCase();
   
   try {
     // Refill inquiries usually don't need the full ordering flow
@@ -59,7 +59,7 @@ export async function chatAction(
       });
       
       const medicines = db.getMedicines();
-      const detectedMed = medicines.find(m => lowerMsg.includes(m.name.toLowerCase()));
+      const detectedMed = medicines.find(m => m?.name && lowerMsg.includes(m.name.toLowerCase()));
 
       return {
         response,
@@ -77,6 +77,10 @@ export async function chatAction(
       preferred_language: preferredLanguage
     });
 
+    if (!result) {
+      throw new Error('Autonomous Pharmacist returned no result.');
+    }
+
     // Revalidate dashboard and inventory views
     revalidatePath('/admin');
     revalidatePath('/inventory');
@@ -93,7 +97,6 @@ export async function chatAction(
 
   } catch (error: any) {
     console.error('Chat Action Error:', error);
-    // Instead of a hardcoded string that causes loops, return the actual error or a more helpful prompt
     return {
       response: "I encountered an error while processing your request. Could you please rephrase or try again? (Error: " + (error.message || "Unknown") + ")",
       trace_url

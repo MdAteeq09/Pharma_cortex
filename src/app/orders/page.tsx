@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -155,10 +156,12 @@ export default function OrdersPage() {
     return `${host}/project/demo/traces/${traceId}`;
   };
 
-  const filteredOrders = orders.filter(o => 
-    o.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    medicines.find(m => m.id === o.medicine_id)?.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredOrders = orders.filter(o => {
+    const idMatch = o.id.toLowerCase().includes(searchQuery.toLowerCase());
+    const med = medicines.find(m => m.id === o.medicine_id);
+    const medMatch = med?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+    return idMatch || medMatch;
+  });
 
   if (loading) {
     return (

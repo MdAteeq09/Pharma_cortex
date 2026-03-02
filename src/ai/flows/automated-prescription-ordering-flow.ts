@@ -5,7 +5,7 @@
  * Updated to support functional webhook triggers and conversation history.
  */
 
-import { ai } from '@/ai/genkit';
+import { ai, googleAIPlugin } from '@/ai/genkit';
 import { z } from 'zod';
 import { db } from '@/app/lib/db';
 import { langfuse } from '@/ai/langfuse';
@@ -212,7 +212,7 @@ const send_confirmation_email = ai.defineTool(
 
 const autonomousPharmacistPrompt = ai.definePrompt({
   name: 'autonomousPharmacistPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: googleAIPlugin.model('gemini-1.5-flash'),
   input: { schema: AutomatedPrescriptionOrderingInputSchema },
   output: { schema: AutonomousPharmacistOutputSchema },
   tools: [

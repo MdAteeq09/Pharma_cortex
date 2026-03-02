@@ -8,8 +8,8 @@
  * - PredictiveRefillInquiryOutput - The return type for the refill inquiry.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai, googleAIPlugin } from '@/ai/genkit';
+import { z } from 'genkit';
 import { db } from '@/app/lib/db';
 
 /**
@@ -80,7 +80,7 @@ const calculateRefillTool = ai.defineTool(
  */
 const refillInquiryPrompt = ai.definePrompt({
   name: 'refillInquiryPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: googleAIPlugin.model('gemini-1.5-flash'),
   input: {schema: PredictiveRefillInquiryInputSchema},
   output: {schema: PredictiveRefillInquiryOutputSchema},
   tools: [calculateRefillTool],

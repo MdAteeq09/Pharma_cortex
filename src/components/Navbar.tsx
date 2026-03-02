@@ -19,7 +19,7 @@ import {
 
 const translations = {
   EN: {
-    brand: 'Agentic AI Pharmacy',
+    brand: 'PharmaCortex',
     adminSubtitle: 'Supervising Clinical Interface',
     patientSubtitle: 'Patient Care Portal',
     nav: {
@@ -39,7 +39,7 @@ const translations = {
     langToggle: 'मराठी (Marathi)'
   },
   MR: {
-    brand: 'एआय फार्मसी',
+    brand: 'PharmaCortex',
     adminSubtitle: 'क्लिनिकल इंटरफेस पर्यवेक्षण',
     patientSubtitle: 'रुग्ण सेवा पोर्टल',
     nav: {
@@ -75,7 +75,7 @@ export function Navbar() {
           <div className="bg-[#4D67F6] p-2 rounded-lg text-white shadow-lg">
             <Tablets className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-[#1E293B]">CuraCare AI</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[#1E293B]">PharmaCortex</h1>
         </div>
       </header>
     );

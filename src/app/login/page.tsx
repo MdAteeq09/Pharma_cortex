@@ -42,7 +42,7 @@ export default function LoginPage() {
           <div className="space-y-2">
             <CardTitle className="text-2xl font-bold tracking-tight">Welcome Back</CardTitle>
             <CardDescription className="text-slate-500 font-medium">
-              Access your Agentic AI Pharmacy account
+              Access your PharmaCortex AI Dashboard
             </CardDescription>
           </div>
         </CardHeader>
@@ -60,7 +60,7 @@ export default function LoginPage() {
               <Input 
                 id="email" 
                 type="email" 
-                placeholder="doctor@curacare.ai" 
+                placeholder="doctor@pharmacortex.ai" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -89,7 +89,7 @@ export default function LoginPage() {
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 text-center text-sm border-t pt-6 bg-slate-50/50 rounded-b-lg">
           <p className="text-slate-500 font-medium">
-            New to CuraCare?{' '}
+            New to PharmaCortex?{' '}
             <Link href="/signup" className="text-primary hover:underline font-bold">Create Patient Account</Link>
           </p>
         </CardFooter>

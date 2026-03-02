@@ -7,8 +7,8 @@ import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { AuthGuard } from '@/components/AuthGuard';
 
 export const metadata: Metadata = {
-  title: 'CuraCare AI - Agentic AI Pharmacy',
-  description: 'Intelligent healthcare management system powered by AI.',
+  title: 'PharmaCortex - Agentic AI Pharmacy',
+  description: 'Intelligent healthcare management system powered by PharmaCortex AI.',
 };
 
 export default function RootLayout({

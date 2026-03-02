@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview CuraCare AI Autonomous Clinical Pharmacist with Mandatory Langfuse Observability.
+ * @fileOverview PharmaCortex AI Autonomous Clinical Pharmacist with Mandatory Langfuse Observability.
  * 
  * Updated to support functional webhook triggers and conversation history.
  */
@@ -226,7 +227,7 @@ const autonomousPharmacistPrompt = ai.definePrompt({
     trigger_webhook,
     send_confirmation_email
   ],
-  system: `You are CuraCare AI, a proactive autonomous clinical pharmacist assistant. 
+  system: `You are PharmaCortex AI, a proactive autonomous clinical pharmacist assistant. 
 You must strictly follow the 5-step sequence for EVERY order:
 1. Retrieve history & verify prescription requirements.
 2. Check inventory availability and price.

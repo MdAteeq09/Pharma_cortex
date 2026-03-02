@@ -25,16 +25,20 @@ export async function getUserHistory(patientId: string) {
 
 export async function getDashboardData() {
   const medicines = db.getMedicines();
-  const lowStock = medicines.filter(m => m.stock_qty < m.reorder_threshold);
+  const lowStock = medicines.filter(m => m && m.stock_qty < m.reorder_threshold);
   const orders = db.getOrders();
   const patients = ['patient123']; 
-  const refillAlerts = patients.flatMap(p => db.calculateRefills(p)).filter(a => a.alert);
+  const refillAlerts = patients.flatMap(p => db.calculateRefills(p)).filter(a => a && a.alert);
   
   return {
     medicines,
     lowStock,
     refillAlerts,
-    orders: orders.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    orders: [...orders].sort((a, b) => {
+      const dateA = new Date(a?.date || 0).getTime();
+      const dateB = new Date(b?.date || 0).getTime();
+      return dateB - dateA;
+    })
   };
 }
 
@@ -50,7 +54,6 @@ export async function chatAction(
   const lowerMsg = (message || '').toLowerCase();
   
   try {
-    // Refill inquiries usually don't need the full ordering flow
     if (!photoDataUri && lowerMsg.includes('when') && (lowerMsg.includes('due') || lowerMsg.includes('refill') || lowerMsg.includes('exhaust'))) {
       const response = await aiPoweredPredictiveRefillInquiry({
         patientId,
@@ -81,7 +84,6 @@ export async function chatAction(
       throw new Error('Autonomous Pharmacist returned no result.');
     }
 
-    // Revalidate dashboard and inventory views
     revalidatePath('/admin');
     revalidatePath('/inventory');
     revalidatePath('/orders');
@@ -112,7 +114,7 @@ export async function updateInventory(medicineId: string, qtyToReduce: number) {
 }
 
 export async function getRefillAlerts(patientId: string) {
-  return db.calculateRefills(patientId).filter(a => a.alert);
+  return db.calculateRefills(patientId).filter(a => a && a.alert);
 }
 
 export async function createManualOrderAction(patientId: string, medicineId: string, quantity: number, dosage: string) {
@@ -135,7 +137,6 @@ export async function createManualOrderAction(patientId: string, medicineId: str
   db.addOrder(order);
   db.updateStock(medicineId, quantity);
 
-  // Revalidate dashboard and inventory views
   revalidatePath('/admin');
   revalidatePath('/inventory');
   revalidatePath('/orders');

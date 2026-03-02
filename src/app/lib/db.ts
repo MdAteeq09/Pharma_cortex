@@ -50,7 +50,7 @@ if (!globalStore.medicines) {
     { id: '977179', name: 'NORSAN Omega-3 Vegan', category: 'Supplements', stock_qty: 30, reorder_threshold: 10, prescription_required: false, dosage: '100 ml', unit_price: 29.00, unit: 'Bottle', description: 'Pflanzliches Omega-3 aus Algen. Geeignet für Vegetarier und Veganer.' },
     { id: '993687', name: 'NORSAN Omega-3 Kapseln', category: 'Supplements', stock_qty: 60, reorder_threshold: 15, prescription_required: false, dosage: '120 st', unit_price: 29.00, unit: 'Capsules', description: 'Omega-3-Kapseln zur täglichen Nahrungsergänzung.' },
     { id: '1225428', name: 'Vividrin iso EDO Augentropfen', category: 'Eye Care', stock_qty: 45, reorder_threshold: 10, prescription_required: false, dosage: '30x0.5 ml', unit_price: 8.28, unit: 'Vials', description: 'Konservierungsmittelfreie Augentropfen zur Linderung allergischer Beschwerden.' },
-    { id: '202796', name: 'Aqualibra 80mg/90mg/180mg', category: 'Urology', stock_qty: 55, reorder_threshold: 12, prescription_required: false, dosage: '60 st', unit_price: 27.82, unit: 'Tablets', description: 'Pflanzliches Arzneimittel zur Unterstützung der Blasenfunktion.' },
+    { id: '202796', name: 'Aqualibra 80mg/90mg/180mg', category: 'Urology', stock_qty: 55, reorder_threshold: 12, prescription_required: false, dosage: '60 st', unit_price: 27.82, unit: 'Tablets', description: 'Pflanzliches Arzneimittel zur Unterstützung की Blasenfunktion.' },
     { id: '1103035', name: 'Vitasprint Pro Energie', category: 'Vitamins', stock_qty: 110, reorder_threshold: 25, prescription_required: false, dosage: '8 st', unit_price: 15.95, unit: 'Vials', description: 'Nahrungsergänzungsmittel mit B-Vitaminen und Aminosäuren.' },
     { id: '27955', name: 'Cystinol akut', category: 'Urology', stock_qty: 38, reorder_threshold: 10, prescription_required: false, dosage: '60 st', unit_price: 26.50, unit: 'Tablets', description: 'Pflanzliches Arzneimittel zur Behandlung akuter Harnwegsinfektionen.' },
     { id: '30955', name: 'Cromo-ratiopharm Augentropfen', category: 'Eye Care', stock_qty: 70, reorder_threshold: 15, prescription_required: false, dosage: '20x0.5 ml', unit_price: 7.59, unit: 'Vials', description: 'Antiallergische Augentropfen zur Vorbeugung allergischer Reaktionen.' },
@@ -58,11 +58,11 @@ if (!globalStore.medicines) {
     { id: '1240782', name: 'Mucosolvan 1 mal täglich', category: 'Respiratory', stock_qty: 48, reorder_threshold: 10, prescription_required: false, dosage: '50 st', unit_price: 39.97, unit: 'Capsules', description: 'Langwirksames Arzneimittel zur Schleimlösung bei Husten.' },
     { id: '1210016', name: 'OMNI-BiOTiC SR-9', category: 'Probiotics', stock_qty: 24, reorder_threshold: 10, prescription_required: false, dosage: '28x3 g', unit_price: 44.50, unit: 'Sachets', description: 'Probiotikum mit B-Vitaminen zur Unterstützung der Darmflora.' },
     { id: '1245942', name: 'Osa Schorf Spray', category: 'Pediatric', stock_qty: 32, reorder_threshold: 8, prescription_required: false, dosage: '30 ml', unit_price: 15.45, unit: 'Spray', description: 'Pflegespray zur sanften Entfernung von Milchschorf bei Babys.' },
-    { id: '1247528', name: 'Multivitamin Fruchtgummibärchen', category: 'Vitamins', stock_qty: 90, reorder_threshold: 20, prescription_required: false, dosage: '60 st', unit_price: 12.74, unit: 'Gummies', description: 'Vegane, zuckerfreie Multivitamin-Gummibärchen für die tägliche Versorgung.' },
+    { id: '1247528', name: 'Multivitamin Fruchtgummibärchen', category: 'Vitamins', stock_qty: 90, reorder_threshold: 20, prescription_required: false, dosage: '60 st', unit_price: 12.74, unit: 'Gummies', description: 'Vegane, zuckerfreie Multivitamin-Gummibärchen für die täगliche Versorgung.' },
     { id: '1273105', name: 'Iberogast Classic', category: 'Gastrointestinal', stock_qty: 48, reorder_threshold: 10, prescription_required: false, dosage: '50 ml', unit_price: 28.98, unit: 'Bottle', description: 'Pflanzliches Arzneimittel bei Magen-Darm-Beschwerden.' },
     { id: '1358905', name: 'COLPOFIX Vaginalgel', category: 'Women Health', stock_qty: 22, reorder_threshold: 5, prescription_required: false, dosage: '40 ml', unit_price: 49.60, unit: 'Gel', description: 'Vaginalgel zur Unterstützung der Gesundheit der Zervixschleimhaut.' },
     { id: '1293377', name: 'Augentropfen RedCare', category: 'Eye Care', stock_qty: 65, reorder_threshold: 12, prescription_required: false, dosage: '10 ml', unit_price: 12.69, unit: 'Bottle', description: 'Befeuchtende Augentropfen bei trockenen oder gereizten Augen.' },
-    { id: '1313639', name: 'MULTILAC Darmsynbiotikum', category: 'Probiotics', stock_qty: 40, reorder_threshold: 10, prescription_required: false, dosage: '10 st', unit_price: 9.99, unit: 'Capsules', description: 'Kombination aus Pro- und Präbiotika zur Unterstützung der Verdauung.' },
+    { id: '1313639', name: 'MULTILAC Darmsynbiotikum', category: 'Probiotics', stock_qty: 40, reorder_threshold: 10, prescription_required: false, dosage: '10 st', unit_price: 9.99, unit: 'Capsules', description: 'Kombination aus Pro- und Präbiotika zur Unterstützung की Verdauung.' },
     { id: '1319766', name: 'SAW PALMETO 350 mg', category: 'Men Health', stock_qty: 50, reorder_threshold: 10, prescription_required: false, dosage: '100 st', unit_price: 8.47, unit: 'Capsules', description: 'Pflanzliches Nahrungsergänzungsmittel zur Unterstützung der Prostatafunktion.' },
     { id: '1329121', name: 'Paracetamol apodiscounter 500 mg', category: 'Analgesic', stock_qty: 500, reorder_threshold: 50, prescription_required: false, dosage: '20 st', unit_price: 2.06, unit: 'Tablets', description: 'Schmerz- und fiebersenkendes Arzneimittel.' },
     { id: '1352774', name: 'Prostata Men Kapseln', category: 'Men Health', stock_qty: 35, reorder_threshold: 10, prescription_required: false, dosage: '60 st', unit_price: 19.99, unit: 'Capsules', description: 'Nahrungsergänzungsmittel zur Unterstützung der Prostatagesundheit.' },
@@ -85,7 +85,7 @@ if (!globalStore.medicines) {
     { id: '306595', name: 'GRANU FINK femina', category: 'Women Health', stock_qty: 45, reorder_threshold: 10, prescription_required: false, dosage: '30 st', unit_price: 20.29, unit: 'Capsules', description: 'Pflanzliches Arzneimittel zur Unterstützung der Blasengesundheit bei Frauen.' },
     { id: '324024', name: 'Vitasprint B12 Kapseln', category: 'Vitamins', stock_qty: 75, reorder_threshold: 15, prescription_required: false, dosage: '20 st', unit_price: 17.04, unit: 'Capsules', description: 'Vitamin-B12-Präparat zur Unterstützung von Energie und Nervenfunktion.' },
     { id: '332568', name: 'Sinupret Saft', category: 'Respiratory', stock_qty: 60, reorder_threshold: 12, prescription_required: false, dosage: '100 ml', unit_price: 13.30, unit: 'Bottle', description: 'Pflanzliches Arzneimittel bei Nasennebenhöhlenentzündungen.' },
-    { id: '335765', name: 'Nurofen 200 mg Schmelztabletten', category: 'Analgesic', stock_qty: 60, reorder_threshold: 15, prescription_required: false, dosage: '12 st', unit_price: 10.98, unit: 'Tablets', description: 'Ibuprofen-Schmerzmittel in schnell löslicher Form.' },
+    { id: '335765', name: 'Nurofen 200 mg Schmelतtabletten', category: 'Analgesic', stock_qty: 60, reorder_threshold: 15, prescription_required: false, dosage: '12 st', unit_price: 10.98, unit: 'Tablets', description: 'Ibuprofen-Schmerzmittel in schnell löslicher Form.' },
     { id: '363715', name: 'Vitamin B-Komplex-ratiopharm', category: 'Vitamins', stock_qty: 85, reorder_threshold: 15, prescription_required: false, dosage: '60 st', unit_price: 24.97, unit: 'Capsules', description: 'Kombination verschiedener B-Vitamine zur Unterstützung des Nervensystems.' },
     { id: '368333', name: 'Calmvalera Hevert Tropfen', category: 'Gastrointestinal', stock_qty: 42, reorder_threshold: 10, prescription_required: false, dosage: '100 ml', unit_price: 35.97, unit: 'Bottle', description: 'Homöopathisches Arzneimittel bei nervöser Unruhe und Schlafstörungen.' },
     { id: '1248085', name: 'femiloges 4 mg', category: 'Women Health', stock_qty: 35, reorder_threshold: 8, prescription_required: false, dosage: '30 st', unit_price: 20.44, unit: 'Tablets', description: 'Hormonfreies Arzneimittel zur Linderung von Wechseljahresbeschwerden.' },
@@ -122,20 +122,22 @@ if (!globalStore.patients) {
 
 export const db = {
   getMedicines: () => globalStore.medicines || [],
-  getMedicine: (id: string) => (globalStore.medicines || []).find((m: any) => m.id === id),
+  getMedicine: (id: string) => (globalStore.medicines || []).find((m: any) => m && m.id === id) || null,
   searchMedicines: (query: string) => {
-    const lowerQuery = query.toLowerCase();
+    const lowerQuery = (query || '').toLowerCase();
     return (globalStore.medicines || []).filter((m: any) => 
-      m.name.toLowerCase().includes(lowerQuery) || 
-      m.category.toLowerCase().includes(lowerQuery) || 
-      m.description.toLowerCase().includes(lowerQuery)
+      m && (
+        (m.name || '').toLowerCase().includes(lowerQuery) || 
+        (m.category || '').toLowerCase().includes(lowerQuery) || 
+        (m.description || '').toLowerCase().includes(lowerQuery)
+      )
     );
   },
   getOrders: () => globalStore.orders || [],
-  getPatient: (id: string) => (globalStore.patients || []).find((p: any) => p.id === id),
-  getPatientHistory: (patientId: string) => (globalStore.orders || []).filter((o: any) => o.patient_id === patientId),
+  getPatient: (id: string) => (globalStore.patients || []).find((p: any) => p && p.id === id) || null,
+  getPatientHistory: (patientId: string) => (globalStore.orders || []).filter((o: any) => o && o.patient_id === patientId),
   updateStock: (medicineId: string, qtyToReduce: number) => {
-    const med = (globalStore.medicines || []).find((m: any) => m.id === medicineId);
+    const med = (globalStore.medicines || []).find((m: any) => m && m.id === medicineId);
     if (med) {
       med.stock_qty = Math.max(0, med.stock_qty - qtyToReduce);
       return med.stock_qty;
@@ -143,26 +145,20 @@ export const db = {
     return null;
   },
   addOrder: (order: Order) => {
+    if (!globalStore.orders) globalStore.orders = [];
     globalStore.orders.push(order);
     return order;
   },
-  /**
-   * PREDICTIVE REFILL INTELLIGENCE FORMULA
-   * 1. Days Covered = Quantity Purchased / Daily Dosage (Defaulting to 1 for prototype)
-   * 2. Exhaustion Date = Purchase Date + Days Covered
-   * 3. Alert Trigger = Exhaustion Date - 2 Days
-   */
   calculateRefills: (patientId: string): RefillAlert[] => {
     const patient = db.getPatient(patientId);
     if (!patient) return [];
     
     const history = db.getPatientHistory(patientId);
     return history.map(order => {
+      if (!order) return null;
       const med = db.getMedicine(order.medicine_id);
       if (!med) return null;
       
-      // Clinical Assumption: 1 unit per day unless specified.
-      // In a production system, this would be extracted from order metadata.
       const dailyDosage = 1; 
       const daysCovered = order.qty / dailyDosage;
       
@@ -175,11 +171,10 @@ export const db = {
       
       return {
         patient_id: patientId,
-        patient_name: patient.name,
-        medicine_name: med.name,
+        patient_name: patient.name || 'Unknown Patient',
+        medicine_name: med.name || 'Unknown Medicine',
         days_left: daysLeft,
         exhaustion_date: exhaustionDate.toISOString(),
-        // Trigger alert exactly 2 days before exhaustion
         alert: daysLeft <= 2
       };
     }).filter(Boolean) as RefillAlert[];

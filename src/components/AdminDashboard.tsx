@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -98,7 +99,11 @@ export function AdminDashboard({ data }: DashboardProps) {
   if (!mounted) return null;
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString(lang === 'MR' ? 'mr-IN' : 'en-US');
+    try {
+      return new Date(dateStr).toLocaleDateString(lang === 'MR' ? 'mr-IN' : 'en-US');
+    } catch (e) {
+      return 'N/A';
+    }
   };
 
   const handleRefresh = () => {
@@ -132,13 +137,13 @@ export function AdminDashboard({ data }: DashboardProps) {
               </TableHeader>
               <TableBody>
                 {data.medicines.map((m) => (
-                  <TableRow key={m.id} className={m.stock_qty < m.reorder_threshold ? "bg-destructive/5" : ""}>
+                  <TableRow key={m.id} className={m && m.stock_qty < m.reorder_threshold ? "bg-destructive/5" : ""}>
                     <TableCell className="font-medium">
-                      {m.name} <span className="text-[10px] text-muted-foreground ml-1">({m.dosage})</span>
+                      {m?.name || 'Unknown'} <span className="text-[10px] text-muted-foreground ml-1">({m?.dosage || 'N/A'})</span>
                     </TableCell>
-                    <TableCell className="font-mono font-bold">{m.stock_qty} {m.unit}</TableCell>
+                    <TableCell className="font-mono font-bold">{m?.stock_qty || 0} {m?.unit || ''}</TableCell>
                     <TableCell>
-                      {m.stock_qty <= 0 ? (
+                      {!m ? <Badge variant="outline">N/A</Badge> : m.stock_qty <= 0 ? (
                         <Badge variant="destructive">{t.status.out}</Badge>
                       ) : m.stock_qty < m.reorder_threshold ? (
                         <Badge className="bg-orange-500 text-white">{t.status.low}</Badge>
@@ -178,11 +183,11 @@ export function AdminDashboard({ data }: DashboardProps) {
                   </TableRow>
                 ) : (
                   data.refillAlerts.map((alert, i) => (
-                    <TableRow key={i} className={alert.days_left <= 2 ? "bg-orange-50" : ""}>
-                      <TableCell className="font-medium">{alert.patient_name}</TableCell>
-                      <TableCell>{alert.medicine_name}</TableCell>
-                      <TableCell className={alert.days_left <= 2 ? "font-bold text-destructive" : "font-bold text-orange-700"}>
-                        {alert.days_left}d
+                    <TableRow key={i} className={alert && alert.days_left <= 2 ? "bg-orange-50" : ""}>
+                      <TableCell className="font-medium">{alert?.patient_name || 'Patient'}</TableCell>
+                      <TableCell>{alert?.medicine_name || 'Medicine'}</TableCell>
+                      <TableCell className={alert && alert.days_left <= 2 ? "font-bold text-destructive" : "font-bold text-orange-700"}>
+                        {alert?.days_left || 0}d
                       </TableCell>
                     </TableRow>
                   ))
@@ -212,21 +217,24 @@ export function AdminDashboard({ data }: DashboardProps) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.orders.slice(0, 8).map((order) => (
-                <TableRow key={order.id}>
-                  <TableCell className="font-mono text-xs font-bold">{order.id}</TableCell>
-                  <TableCell className="text-xs font-medium">
-                    {order.patient_id === 'patient123' ? 'John Doe' : order.patient_id.slice(0, 8)}
-                  </TableCell>
-                  <TableCell className="text-xs">{data.medicines.find(m => m.id === order.medicine_id)?.name}</TableCell>
-                  <TableCell className="text-xs">{formatDate(order.date)}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1.5 text-green-600 text-[10px] font-extrabold uppercase tracking-wider">
-                      <CheckCircle2 className="h-3 w-3" /> {order.status}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {data.orders.slice(0, 8).map((order) => {
+                const med = data.medicines.find(m => m.id === order.medicine_id);
+                return (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-mono text-xs font-bold">{order?.id || 'N/A'}</TableCell>
+                    <TableCell className="text-xs font-medium">
+                      {order.patient_id === 'patient123' ? 'John Doe' : order.patient_id.slice(0, 8)}
+                    </TableCell>
+                    <TableCell className="text-xs">{med?.name || 'Unknown Medicine'}</TableCell>
+                    <TableCell className="text-xs">{formatDate(order.date)}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5 text-green-600 text-[10px] font-extrabold uppercase tracking-wider">
+                        <CheckCircle2 className="h-3 w-3" /> {order?.status || 'N/A'}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>

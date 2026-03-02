@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { db } from '@/app/lib/db';
 import { langfuse } from '@/ai/langfuse';
 import { sendOrderEmail } from '@/app/lib/email-service';
+import { googleAI } from '@genkit-ai/google-genai';
 
 // --- Schema Definitions ---
 
@@ -212,7 +213,7 @@ const send_confirmation_email = ai.defineTool(
 
 const autonomousPharmacistPrompt = ai.definePrompt({
   name: 'autonomousPharmacistPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: googleAI.model('gemini-1.5-flash'),
   input: { schema: AutomatedPrescriptionOrderingInputSchema },
   output: { schema: AutonomousPharmacistOutputSchema },
   tools: [

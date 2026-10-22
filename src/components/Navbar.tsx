@@ -1,9 +1,8 @@
-
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { MessageSquare, Package, Bell, History, Tablets, LogOut, ShieldAlert, Languages } from 'lucide-react';
+import { Search, Package, Bell, History, Tablets, LogOut, ShieldAlert, Languages } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useFirebase, useLogout } from '@/firebase/provider';
@@ -23,7 +22,7 @@ const translations = {
     adminSubtitle: 'Supervising Clinical Interface',
     patientSubtitle: 'Patient Care Portal',
     nav: {
-      chat: 'AI Chat',
+      chat: 'Find Medicines',
       inventory: 'Inventory',
       refills: 'Refills',
       orders: 'Order History',
@@ -43,7 +42,7 @@ const translations = {
     adminSubtitle: 'क्लिनिकल इंटरफेस पर्यवेक्षण',
     patientSubtitle: 'रुग्ण सेवा पोर्टल',
     nav: {
-      chat: 'एआय चॅट',
+      chat: 'औषधे शोधा',
       inventory: 'साठा (Inventory)',
       refills: 'रिफिल्स',
       orders: 'ऑर्डर्स',
@@ -82,7 +81,7 @@ export function Navbar() {
   }
 
   const links = [
-    { href: '/chat', label: t.nav.chat, icon: MessageSquare, roles: ['user', 'admin'] },
+    { href: '/chat', label: t.nav.chat, icon: Search, roles: ['user', 'admin'] },
     { href: '/orders', label: t.nav.orders, icon: History, roles: ['user', 'admin'] },
     { href: '/refills', label: t.nav.refills, icon: Bell, roles: ['user', 'admin'] },
     { href: '/inventory', label: t.nav.inventory, icon: Package, roles: ['admin'] },

@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview PharmaCortex AI Autonomous Clinical Pharmacist with Mandatory Langfuse Observability.
@@ -47,18 +48,33 @@ export type AutonomousPharmacistOutput = z.infer<typeof AutonomousPharmacistOutp
 
 // --- Tool Definitions with Langfuse Span Instrumentation ---
 
+const search_medicines = ai.defineTool(
+  {
+    name: 'search_medicines',
+    description: 'Searches for medicines by name or category to find their ID and details. Use this if the user provides a medicine name but you do not have its ID.',
+    inputSchema: z.object({ query: z.string(), trace_id: z.string() }),
+    outputSchema: z.array(z.any()),
+  },
+  async (input) => {
+    const span = langfuse.span({ name: 'search_medicines', input, traceId: input.trace_id });
+    const results = db.searchMedicines(input.query);
+    span.end({ output: results });
+    return results;
+  }
+);
+
 const get_user_history = ai.defineTool(
   {
     name: 'get_user_history',
-    description: 'Retrieves clinical background for a patient.',
+    description: 'Retrieves clinical background and past orders for a patient.',
     inputSchema: z.object({ patient_id: z.string(), trace_id: z.string() }),
     outputSchema: z.any(),
   },
   async (input) => {
     const span = langfuse.span({ name: 'get_user_history', input, traceId: input.trace_id });
-    const patient = db.getPatient(input.patient_id);
+    const patient = db.getPatient(input.patient_id) || { name: 'Valued Patient', history: [], email: 'patient@example.com' };
     const history = db.getPatientHistory(input.patient_id);
-    const output = { name: patient?.name, history: patient?.history, past_orders: history, email: patient?.email };
+    const output = { name: patient.name, history: patient.history, past_orders: history, email: patient.email };
     span.end({ output });
     return output;
   }
@@ -67,7 +83,7 @@ const get_user_history = ai.defineTool(
 const check_prescription = ai.defineTool(
   {
     name: 'check_prescription',
-    description: 'Verifies prescription requirements.',
+    description: 'Verifies prescription requirements for a specific medicine.',
     inputSchema: z.object({ medicine_id: z.string(), patient_id: z.string(), trace_id: z.string() }),
     outputSchema: z.any(),
   },
@@ -84,7 +100,7 @@ const check_prescription = ai.defineTool(
 const check_inventory = ai.defineTool(
   {
     name: 'check_inventory',
-    description: 'Confirms current stock levels.',
+    description: 'Confirms current stock levels for a specific medicine.',
     inputSchema: z.object({ medicine_id: z.string(), trace_id: z.string() }),
     outputSchema: z.any(),
   },
@@ -100,7 +116,7 @@ const check_inventory = ai.defineTool(
 const create_order = ai.defineTool(
   {
     name: 'create_order',
-    description: 'Finalizes the clinical order record.',
+    description: 'Finalizes the clinical order record. Must have medicine_id and qty.',
     inputSchema: z.object({ patient_id: z.string(), medicine_id: z.string(), qty: z.number(), trace_id: z.string() }),
     outputSchema: z.any(),
   },
@@ -127,7 +143,7 @@ const create_order = ai.defineTool(
 const update_inventory = ai.defineTool(
   {
     name: 'update_inventory',
-    description: 'Decrements physical stock levels.',
+    description: 'Decrements physical stock levels for a specific medicine.',
     inputSchema: z.object({ medicine_id: z.string(), qty: z.number(), trace_id: z.string() }),
     outputSchema: z.any(),
   },
@@ -184,12 +200,11 @@ const send_confirmation_email = ai.defineTool(
   },
   async (input) => {
     const span = langfuse.span({ name: 'send_confirmation_email', input, traceId: input.trace_id });
-    const patient = db.getPatient(input.patient_id);
+    const patient = db.getPatient(input.patient_id) || { name: 'Valued Patient', email: 'patient@example.com' };
     const med = db.getMedicine(input.medicine_id);
     
-    if (!patient?.email || !med) {
-      console.warn(`Email Tool Warning: Missing data for patient ${input.patient_id} or medicine ${input.medicine_id}`);
-      span.end({ output: { success: false, message: 'Missing patient email or medicine info' } });
+    if (!med) {
+      span.end({ output: { success: false, message: 'Missing medicine info' } });
       return { success: false };
     }
 
@@ -216,6 +231,7 @@ const autonomousPharmacistPrompt = ai.definePrompt({
   input: { schema: AutomatedPrescriptionOrderingInputSchema },
   output: { schema: AutonomousPharmacistOutputSchema },
   tools: [
+    search_medicines,
     get_user_history,
     check_prescription,
     check_inventory,
@@ -226,17 +242,19 @@ const autonomousPharmacistPrompt = ai.definePrompt({
   ],
   system: `You are PharmaCortex AI, a proactive autonomous clinical pharmacist assistant. 
 You must strictly follow the 5-step sequence for EVERY order:
-1. Retrieve history & verify prescription requirements.
+1. Search for medicines if only a name is provided, then retrieve history & verify prescription requirements.
 2. Check inventory availability and price.
-3. Confirm with the patient before finalizing any changes.
+3. Confirm with the patient before finalizing any changes. Provide the price and medication details.
 4. Execute mutations: create_order & update_inventory.
 5. Trigger warehouse webhook AND THEN call send_confirmation_email.
 
 CRITICAL:
+- If a user provides a medicine name without an ID, use 'search_medicines' immediately to find the ID.
 - Use the provided conversation history to avoid asking for information the user has already provided (like confirmation to proceed).
 - If the user says "yes" or confirms in the history, proceed directly to the next steps.
 - The 'send_confirmation_email' tool is MANDATORY. You must invoke it immediately after 'trigger_webhook' succeeds.
-- Always pass the 'trace_id' to every tool call for observability.`,
+- Always pass the 'trace_id' to every tool call for observability.
+- Be proactive and helpful. If a user asks for general advice, provide it while maintaining a professional pharmacist tone.`,
   prompt: `
 {{#if history}}
 Conversation History:

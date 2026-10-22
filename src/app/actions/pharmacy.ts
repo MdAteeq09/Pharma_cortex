@@ -1,4 +1,3 @@
-
 'use server';
 
 import { db, Order } from '@/app/lib/db';
@@ -51,29 +50,28 @@ export async function chatAction(
 ) {
   const trace_id = `tr-${Date.now().toString().slice(-6)}`;
   const trace_url = getTraceUrl(trace_id);
-  const lowerMsg = (message || '').toLowerCase();
+  const safeMessage = message || '';
+  const lowerMsg = safeMessage.toLowerCase();
   
   try {
+    // Check for refill inquiries first
     if (!photoDataUri && lowerMsg.includes('when') && (lowerMsg.includes('due') || lowerMsg.includes('refill') || lowerMsg.includes('exhaust'))) {
       const response = await aiPoweredPredictiveRefillInquiry({
         patientId,
-        medicineName: message,
+        medicineName: safeMessage,
         preferred_language: preferredLanguage
       });
       
-      const medicines = db.getMedicines();
-      const detectedMed = medicines.find(m => m?.name && lowerMsg.includes(m.name.toLowerCase()));
-
       return {
         response,
-        trace_url,
-        entities: detectedMed ? { medicineName: detectedMed.name, dosage: detectedMed.dosage } : undefined
+        trace_url
       };
     } 
     
+    // Default to main ordering flow
     const result = await automatedPrescriptionOrdering({
       patient_id: patientId,
-      message,
+      message: safeMessage,
       history,
       trace_id,
       photoDataUri,
@@ -81,9 +79,10 @@ export async function chatAction(
     });
 
     if (!result) {
-      throw new Error('Autonomous Pharmacist returned no result.');
+      throw new Error('Autonomous Pharmacist failed to return a valid response.');
     }
 
+    // Refresh UI data
     revalidatePath('/admin');
     revalidatePath('/inventory');
     revalidatePath('/orders');
@@ -100,7 +99,7 @@ export async function chatAction(
   } catch (error: any) {
     console.error('Chat Action Error:', error);
     return {
-      response: "I encountered an error while processing your request. Could you please rephrase or try again? (Error: " + (error.message || "Unknown") + ")",
+      response: "I encountered an error while processing your clinical request. (Error: " + (error.message || "Model timeout") + ")",
       trace_url
     };
   }

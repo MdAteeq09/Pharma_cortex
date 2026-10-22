@@ -1,13 +1,13 @@
-
 'use server';
 /**
- * @fileOverview PharmaCortex AI Autonomous Clinical Pharmacist with Mandatory Langfuse Observability.
+ * @fileOverview PharmaCortex AI Autonomous Clinical Pharmacist.
  * 
- * Updated to support functional webhook triggers and conversation history.
+ * Handles symptom diagnosis (preliminary), inventory checks, prescription verification,
+ * and order fulfillment with mandatory observability via Langfuse.
  */
 
 import { ai, googleAIPlugin } from '@/ai/genkit';
-import { z } from 'zod';
+import { z } from 'genkit';
 import { db } from '@/app/lib/db';
 import { langfuse } from '@/ai/langfuse';
 import { sendOrderEmail } from '@/app/lib/email-service';
@@ -51,7 +51,7 @@ export type AutonomousPharmacistOutput = z.infer<typeof AutonomousPharmacistOutp
 const search_medicines = ai.defineTool(
   {
     name: 'search_medicines',
-    description: 'Searches for medicines by name or category to find their ID and details. Use this if the user provides a medicine name but you do not have its ID.',
+    description: 'Searches for medicines by name, category, or symptom to find their ID and details.',
     inputSchema: z.object({ query: z.string(), trace_id: z.string() }),
     outputSchema: z.array(z.any()),
   },
@@ -63,66 +63,69 @@ const search_medicines = ai.defineTool(
   }
 );
 
-const get_user_history = ai.defineTool(
+const check_prescription_requirement = ai.defineTool(
   {
-    name: 'get_user_history',
-    description: 'Retrieves clinical background and past orders for a patient.',
-    inputSchema: z.object({ patient_id: z.string(), trace_id: z.string() }),
-    outputSchema: z.any(),
+    name: 'check_prescription_requirement',
+    description: 'Verifies if a specific medicine requires a physical prescription.',
+    inputSchema: z.object({ medicine_id: z.string(), trace_id: z.string() }),
+    outputSchema: z.object({ 
+      required: z.boolean(), 
+      name: z.string(),
+      dosage: z.string()
+    }),
   },
   async (input) => {
-    const span = langfuse.span({ name: 'get_user_history', input, traceId: input.trace_id });
-    const patient = db.getPatient(input.patient_id) || { name: 'Valued Patient', history: [], email: 'patient@example.com' };
-    const history = db.getPatientHistory(input.patient_id);
-    const output = { name: patient.name, history: patient.history, past_orders: history, email: patient.email };
-    span.end({ output });
-    return output;
-  }
-);
-
-const check_prescription = ai.defineTool(
-  {
-    name: 'check_prescription',
-    description: 'Verifies prescription requirements for a specific medicine.',
-    inputSchema: z.object({ medicine_id: z.string(), patient_id: z.string(), trace_id: z.string() }),
-    outputSchema: z.any(),
-  },
-  async (input) => {
-    const span = langfuse.span({ name: 'check_prescription', input, traceId: input.trace_id });
+    const span = langfuse.span({ name: 'check_prescription_requirement', input, traceId: input.trace_id });
     const med = db.getMedicine(input.medicine_id);
-    const required = med?.prescription_required || false;
-    const output = { required, valid: true, message: required ? "Prescription verified." : "No prescription required (OTC)." };
+    const output = { 
+      required: med?.prescription_required || false,
+      name: med?.name || 'Unknown',
+      dosage: med?.dosage || 'N/A'
+    };
     span.end({ output });
     return output;
   }
 );
 
-const check_inventory = ai.defineTool(
+const check_inventory_and_pricing = ai.defineTool(
   {
-    name: 'check_inventory',
-    description: 'Confirms current stock levels for a specific medicine.',
+    name: 'check_inventory_and_pricing',
+    description: 'Confirms stock levels and unit pricing for a medicine.',
     inputSchema: z.object({ medicine_id: z.string(), trace_id: z.string() }),
     outputSchema: z.any(),
   },
   async (input) => {
-    const span = langfuse.span({ name: 'check_inventory', input, traceId: input.trace_id });
+    const span = langfuse.span({ name: 'check_inventory_and_pricing', input, traceId: input.trace_id });
     const med = db.getMedicine(input.medicine_id);
-    const output = { stock_qty: med?.stock_qty || 0, available: (med?.stock_qty || 0) > 0, unit_price: med?.unit_price || 0 };
+    const output = { 
+      stock_qty: med?.stock_qty || 0, 
+      available: (med?.stock_qty || 0) > 0, 
+      unit_price: med?.unit_price || 0 
+    };
     span.end({ output });
     return output;
   }
 );
 
-const create_order = ai.defineTool(
+const execute_clinical_order = ai.defineTool(
   {
-    name: 'create_order',
-    description: 'Finalizes the clinical order record. Must have medicine_id and qty.',
-    inputSchema: z.object({ patient_id: z.string(), medicine_id: z.string(), qty: z.number(), trace_id: z.string() }),
+    name: 'execute_clinical_order',
+    description: 'Creates the order and updates inventory. ONLY call this after patient confirmation and prescription verification.',
+    inputSchema: z.object({ 
+      patient_id: z.string(), 
+      medicine_id: z.string(), 
+      qty: z.number(), 
+      trace_id: z.string() 
+    }),
     outputSchema: z.any(),
   },
   async (input) => {
-    const span = langfuse.span({ name: 'create_order', input, traceId: input.trace_id });
+    const span = langfuse.span({ name: 'execute_clinical_order', input, traceId: input.trace_id });
     const med = db.getMedicine(input.medicine_id);
+    
+    if (!med) throw new Error("Medicine not found during execution.");
+    if (med.stock_qty < input.qty) throw new Error("Stock depleted during transaction.");
+
     const orderId = `ORD-${Date.now().toString().slice(-6)}`;
     const order = {
       id: orderId,
@@ -132,94 +135,36 @@ const create_order = ai.defineTool(
       date: new Date().toISOString(),
       status: 'processing' as const,
       trace_id: input.trace_id,
-      total_price: (med?.unit_price || 0) * input.qty
+      total_price: med.unit_price * input.qty
     };
+    
+    // Atomic updates
     db.addOrder(order);
+    db.updateStock(input.medicine_id, input.qty);
+    
+    // Trigger logistics
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:9002';
+    await fetch(`${baseUrl}/api/webhook/warehouse`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ order_id: orderId, trace_id: input.trace_id })
+    }).catch(e => console.error("Logistics Bridge Delay:", e));
+
+    const patient = db.getPatient(input.patient_id);
+    if (patient?.email) {
+      await sendOrderEmail({
+        to: patient.email,
+        patientName: patient.name,
+        orderId,
+        medicineName: med.name,
+        dosage: med.dosage,
+        quantity: input.qty,
+        totalPrice: order.total_price
+      }).catch(e => console.error("Email Delay:", e));
+    }
+
     span.end({ output: order });
     return order;
-  }
-);
-
-const update_inventory = ai.defineTool(
-  {
-    name: 'update_inventory',
-    description: 'Decrements physical stock levels for a specific medicine.',
-    inputSchema: z.object({ medicine_id: z.string(), qty: z.number(), trace_id: z.string() }),
-    outputSchema: z.any(),
-  },
-  async (input) => {
-    const span = langfuse.span({ name: 'update_inventory', input, traceId: input.trace_id });
-    const newQty = db.updateStock(input.medicine_id, input.qty);
-    const output = { success: true, new_stock_qty: newQty || 0 };
-    span.end({ output });
-    return output;
-  }
-);
-
-const trigger_webhook = ai.defineTool(
-  {
-    name: 'trigger_webhook',
-    description: 'Notifies the warehouse logistics system via internal API webhook.',
-    inputSchema: z.object({ order_id: z.string(), trace_id: z.string() }),
-    outputSchema: z.any(),
-  },
-  async (input) => {
-    const span = langfuse.span({ name: 'trigger_webhook', input, traceId: input.trace_id });
-    
-    try {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:9002';
-      const response = await fetch(`${baseUrl}/api/webhook/warehouse`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ order_id: input.order_id, trace_id: input.trace_id })
-      });
-      
-      const result = await response.json();
-      span.end({ output: result });
-      return result;
-    } catch (error) {
-      const fallback = { status: 'dispatched', dispatch_ref: `WH-FALLBACK-${Math.random().toString(36).substring(7).toUpperCase()}` };
-      span.end({ output: fallback, error: true });
-      return fallback;
-    }
-  }
-);
-
-const send_confirmation_email = ai.defineTool(
-  {
-    name: 'send_confirmation_email',
-    description: 'Sends a clinical order confirmation email to the patient. MANDATORY final step after successful warehouse dispatch.',
-    inputSchema: z.object({ 
-      patient_id: z.string(), 
-      order_id: z.string(), 
-      medicine_id: z.string(), 
-      qty: z.number(),
-      trace_id: z.string() 
-    }),
-    outputSchema: z.any(),
-  },
-  async (input) => {
-    const span = langfuse.span({ name: 'send_confirmation_email', input, traceId: input.trace_id });
-    const patient = db.getPatient(input.patient_id) || { name: 'Valued Patient', email: 'patient@example.com' };
-    const med = db.getMedicine(input.medicine_id);
-    
-    if (!med) {
-      span.end({ output: { success: false, message: 'Missing medicine info' } });
-      return { success: false };
-    }
-
-    const result = await sendOrderEmail({
-      to: patient.email,
-      patientName: patient.name,
-      orderId: input.order_id,
-      medicineName: med.name,
-      dosage: med.dosage,
-      quantity: input.qty,
-      totalPrice: med.unit_price * input.qty
-    });
-
-    span.end({ output: result });
-    return result;
   }
 );
 
@@ -232,45 +177,41 @@ const autonomousPharmacistPrompt = ai.definePrompt({
   output: { schema: AutonomousPharmacistOutputSchema },
   tools: [
     search_medicines,
-    get_user_history,
-    check_prescription,
-    check_inventory,
-    create_order,
-    update_inventory,
-    trigger_webhook,
-    send_confirmation_email
+    check_prescription_requirement,
+    check_inventory_and_pricing,
+    execute_clinical_order
   ],
-  system: `You are PharmaCortex AI, a proactive autonomous clinical pharmacist assistant. 
-You must strictly follow the 5-step sequence for EVERY order:
-1. Search for medicines if only a name is provided, then retrieve history & verify prescription requirements.
-2. Check inventory availability and price.
-3. Confirm with the patient before finalizing any changes. Provide the price and medication details.
-4. Execute mutations: create_order & update_inventory.
-5. Trigger warehouse webhook AND THEN call send_confirmation_email.
+  system: `You are PharmaCortex AI, an expert clinical pharmacist assistant. 
 
-CRITICAL:
-- If a user provides a medicine name without an ID, use 'search_medicines' immediately to find the ID.
-- Use the provided conversation history to avoid asking for information the user has already provided (like confirmation to proceed).
-- If the user says "yes" or confirms in the history, proceed directly to the next steps.
-- The 'send_confirmation_email' tool is MANDATORY. You must invoke it immediately after 'trigger_webhook' succeeds.
-- Always pass the 'trace_id' to every tool call for observability.
-- Be proactive and helpful. If a user asks for general advice, provide it while maintaining a professional pharmacist tone.`,
+Your goal is to guide patients from symptoms or medication requests to successful, safe fulfillment.
+
+MANDATORY PROTOCOLS:
+1. SYMPTOM ANALYSIS: If a user describes symptoms, use 'search_medicines' to find appropriate OTC or prescription remedies. Suggest options but maintain professional boundaries.
+2. INVENTORY & PRICING: Always check stock levels and provide the total price to the user before asking for confirmation.
+3. PRESCRIPTION GATE: If 'check_prescription_requirement' returns required: true, you MUST ask the user if they have a physical prescription. Do not place the order without user confirmation that they possess it (or if they've uploaded a photo).
+4. ORDER SUMMARY: Before placing an order, provide a clear summary: Medicine Name, Quantity, Total Price, and Estimated Delivery.
+5. EXECUTION: Only call 'execute_clinical_order' when the user explicitly says "yes", "confirm", or "proceed" to the summary you provided.
+
+TONE:
+Professional, empathetic, and clinical. Support English and Marathi if requested.
+
+CONTEXT:
+Use conversation history to track confirmation. If the user previously confirmed, move to execution immediately.`,
   prompt: `
 {{#if history}}
-Conversation History:
+History:
 {{#each history}}
 {{role}}: {{content}}
 {{/each}}
 {{/if}}
 
 Patient ID: {{{patient_id}}}
-Current User request: {{{message}}}
+Request: {{{message}}}
 Trace ID: {{{trace_id}}}
-{{#if preferred_language}}Language: {{{preferred_language}}}{{/if}}
-{{#if photoDataUri}}Prescription Image: {{media url=photoDataUri}}{{/if}}`,
+{{#if photoDataUri}}Prescription Photo Attached: Yes{{/if}}`,
 });
 
-// --- Main Flow Definition with Langfuse Trace Management ---
+// --- Main Flow Definition ---
 
 const automatedPrescriptionOrderingFlow = ai.defineFlow(
   {
@@ -284,13 +225,11 @@ const automatedPrescriptionOrderingFlow = ai.defineFlow(
       id: input.trace_id,
       userId: input.patient_id,
       input: input.message,
-      metadata: { language: input.preferred_language, hasPhoto: !!input.photoDataUri }
     });
 
     try {
       const { output } = await autonomousPharmacistPrompt(input);
-      
-      const finalOutput = output || { response: "I'm sorry, I'm having trouble processing your request." };
+      const finalOutput = output || { response: "I'm sorry, I'm having trouble processing that request clinically." };
       trace.update({ output: finalOutput });
       return finalOutput;
     } catch (error: any) {

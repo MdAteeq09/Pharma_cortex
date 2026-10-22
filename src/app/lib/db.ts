@@ -122,22 +122,31 @@ if (!globalStore.patients) {
 
 export const db = {
   getMedicines: () => globalStore.medicines || [],
-  getMedicine: (id: string) => (globalStore.medicines || []).find((m: any) => m && m.id === id) || null,
+  getMedicine: (id: string) => {
+    if (!id) return null;
+    return (globalStore.medicines || []).find((m: any) => m && String(m.id) === String(id)) || null;
+  },
   searchMedicines: (query: string) => {
-    const lowerQuery = (query || '').toLowerCase();
+    const lowerQuery = String(query || '').toLowerCase();
     return (globalStore.medicines || []).filter((m: any) => 
-      m && (
-        (m.name || '').toLowerCase().includes(lowerQuery) || 
-        (m.category || '').toLowerCase().includes(lowerQuery) || 
-        (m.description || '').toLowerCase().includes(lowerQuery)
+      m && m.name && (
+        String(m.name).toLowerCase().includes(lowerQuery) || 
+        String(m.category || '').toLowerCase().includes(lowerQuery) || 
+        String(m.description || '').toLowerCase().includes(lowerQuery)
       )
     );
   },
   getOrders: () => globalStore.orders || [],
-  getPatient: (id: string) => (globalStore.patients || []).find((p: any) => p && p.id === id) || null,
-  getPatientHistory: (patientId: string) => (globalStore.orders || []).filter((o: any) => o && o.patient_id === patientId),
+  getPatient: (id: string) => {
+    if (!id) return null;
+    return (globalStore.patients || []).find((p: any) => p && p.id === id) || null;
+  },
+  getPatientHistory: (patientId: string) => {
+    if (!patientId) return [];
+    return (globalStore.orders || []).filter((o: any) => o && o.patient_id === patientId);
+  },
   updateStock: (medicineId: string, qtyToReduce: number) => {
-    const med = (globalStore.medicines || []).find((m: any) => m && m.id === medicineId);
+    const med = (globalStore.medicines || []).find((m: any) => m && String(m.id) === String(medicineId));
     if (med) {
       med.stock_qty = Math.max(0, med.stock_qty - qtyToReduce);
       return med.stock_qty;
@@ -150,6 +159,7 @@ export const db = {
     return order;
   },
   calculateRefills: (patientId: string): RefillAlert[] => {
+    if (!patientId) return [];
     const patient = db.getPatient(patientId);
     if (!patient) return [];
     

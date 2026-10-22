@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview PharmaCortex AI Autonomous Clinical Pharmacist.
@@ -144,7 +145,7 @@ const execute_clinical_order = ai.defineTool(
     
     // Trigger logistics
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:9002';
-    await fetch(`${baseUrl}/api/webhook/warehouse`, {
+    fetch(`${baseUrl}/api/webhook/warehouse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ order_id: orderId, trace_id: input.trace_id })
@@ -152,9 +153,9 @@ const execute_clinical_order = ai.defineTool(
 
     const patient = db.getPatient(input.patient_id);
     if (patient?.email) {
-      await sendOrderEmail({
+      sendOrderEmail({
         to: patient.email,
-        patientName: patient.name,
+        patientName: patient.name || 'Valued Patient',
         orderId,
         medicineName: med.name,
         dosage: med.dosage,
@@ -185,18 +186,18 @@ const autonomousPharmacistPrompt = ai.definePrompt({
 
 Your goal is to guide patients from symptoms or medication requests to successful, safe fulfillment.
 
-MANDATORY PROTOCOLS:
-1. SYMPTOM ANALYSIS: If a user describes symptoms, use 'search_medicines' to find appropriate OTC or prescription remedies. Suggest options but maintain professional boundaries.
-2. INVENTORY & PRICING: Always check stock levels and provide the total price to the user before asking for confirmation.
-3. PRESCRIPTION GATE: If 'check_prescription_requirement' returns required: true, you MUST ask the user if they have a physical prescription. Do not place the order without user confirmation that they possess it (or if they've uploaded a photo).
-4. ORDER SUMMARY: Before placing an order, provide a clear summary: Medicine Name, Quantity, Total Price, and Estimated Delivery.
-5. EXECUTION: Only call 'execute_clinical_order' when the user explicitly says "yes", "confirm", or "proceed" to the summary you provided.
+GREETING PROTOCOL:
+If the user says "hi", "hello", or similar greetings, respond warmly and professionally without calling tools. Ask how you can assist with their health today.
+
+MANDATORY CLINICAL PROTOCOLS:
+1. SYMPTOM ANALYSIS: If a user describes symptoms, use 'search_medicines' to find appropriate remedies.
+2. INVENTORY & PRICING: Always check stock levels and provide the total price before asking for confirmation.
+3. PRESCRIPTION GATE: If 'check_prescription_requirement' returns required: true, you MUST ask the user if they have a physical prescription.
+4. ORDER SUMMARY: Before placing an order, provide a clear summary: Medicine Name, Quantity, Total Price, and Delivery Date.
+5. EXECUTION: Only call 'execute_clinical_order' when the user explicitly confirms the summary.
 
 TONE:
-Professional, empathetic, and clinical. Support English and Marathi if requested.
-
-CONTEXT:
-Use conversation history to track confirmation. If the user previously confirmed, move to execution immediately.`,
+Professional, empathetic, and clinical.`,
   prompt: `
 {{#if history}}
 History:
@@ -233,8 +234,9 @@ const automatedPrescriptionOrderingFlow = ai.defineFlow(
       trace.update({ output: finalOutput });
       return finalOutput;
     } catch (error: any) {
-      trace.update({ output: { error: error.message } });
-      throw error;
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      trace.update({ output: { error: errorMsg } });
+      throw new Error(errorMsg);
     } finally {
       await langfuse.flush();
     }

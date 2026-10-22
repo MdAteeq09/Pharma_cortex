@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, Mic, MicOff, ExternalLink, Loader2, Info, User, ClipboardList, Activity, CheckCircle2, Truck, Camera, X, PlusCircle, ShoppingBag, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Send, Mic, MicOff, ExternalLink, Loader2, Info, User, ClipboardList, Activity, CheckCircle2, Truck, Camera, X, PlusCircle, ShoppingBag, ArrowRight, ShieldCheck, Pill } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -29,7 +30,7 @@ import { Label } from '@/components/ui/label';
 
 const translations = {
   EN: {
-    welcome: 'Hello! I am your AI Pharmacist. How can I help you with your medications today?',
+    welcome: 'Hello! I am your PharmaCortex AI Pharmacist. How can I help you with your health today?',
     patientContext: 'Patient Context',
     medicalHistory: 'Medical History',
     extractedChat: 'Extracted from Chat',
@@ -70,11 +71,12 @@ const translations = {
       success: 'SUCCESS',
       verified: 'Verified & Validated',
       processing: 'Processing...',
-      awaiting: 'Awaiting Task'
+      awaiting: 'Awaiting Task',
+      failed: 'Failed'
     }
   },
   MR: {
-    welcome: 'नमस्कार! मी तुमचा एआय फार्मासिस्ट आहे. मी तुम्हाला आज तुमच्या औषधांमध्ये कशी मदत करू शकतो?',
+    welcome: 'नमस्कार! मी तुमचा PharmaCortex AI फार्मासिस्ट आहे. मी तुम्हाला आज तुमच्या औषधांमध्ये कशी मदत करू शकतो?',
     patientContext: 'रुग्ण संदर्भ',
     medicalHistory: 'वैद्यकीय इतिहास',
     extractedChat: 'चॅटमधून काढलेले',
@@ -115,7 +117,8 @@ const translations = {
       success: 'यशस्वी',
       verified: 'पडताळलेले आणि प्रमाणित',
       processing: 'प्रक्रिया सुरू आहे...',
-      awaiting: 'कामाची प्रतीक्षा'
+      awaiting: 'कामाची प्रतीक्षा',
+      failed: 'यशस्वी झाले नाही'
     }
   }
 };
@@ -144,7 +147,7 @@ type Message = {
 type ReasoningStep = {
   id: string;
   label: string;
-  status: 'pending' | 'loading' | 'completed';
+  status: 'pending' | 'loading' | 'completed' | 'failed';
   details?: string;
 };
 
@@ -232,7 +235,6 @@ export function ChatInterface() {
     setMounted(true);
     setReasoningSteps(INITIAL_STEPS);
     
-    // Only reset messages if we're initializing or switching from zero
     if (messages.length === 0) {
       setMessages([
         { 
@@ -252,9 +254,9 @@ export function ChatInterface() {
         setPatientInfo(info);
       } else if (user) {
         setPatientInfo({ 
-          name: userName || user?.email?.split('@')[0], 
+          name: userName || user?.email?.split('@')[0] || 'Unknown Patient', 
           history: [t.noHistory], 
-          age: userAge || 'Unknown', 
+          age: userAge || 0, 
           member_id: user.uid.slice(-8).toUpperCase()
         });
       }
@@ -343,32 +345,6 @@ export function ChatInterface() {
     }
   };
 
-  const runReasoningAnimation = async () => {
-    const steps = INITIAL_STEPS.map(s => ({ ...s, status: 'pending' as const }));
-    setReasoningSteps(steps);
-    
-    for (let i = 0; i < 3; i++) {
-      steps[i].status = 'loading';
-      setReasoningSteps([...steps]);
-      await new Promise(r => setTimeout(r, 600));
-      steps[i].status = 'completed';
-      setReasoningSteps([...steps]);
-    }
-    
-    steps[3].status = 'loading';
-    setReasoningSteps([...steps]);
-  };
-
-  const finishReasoningAnimation = async () => {
-    const steps = [...reasoningSteps];
-    steps[3].status = 'completed';
-    steps[4].status = 'loading';
-    setReasoningSteps([...steps]);
-    await new Promise(r => setTimeout(r, 400));
-    steps[4].status = 'completed';
-    setReasoningSteps([...steps]);
-  };
-
   const handleManualOrder = async () => {
     if (!selectedMedId || isLoading) return;
     
@@ -412,6 +388,10 @@ export function ChatInterface() {
 
     setMessages(prev => [...prev, { role: 'user', content: userMsg || (lang === 'EN' ? 'Prescription Image Sent' : 'प्रिस्क्रिप्शन प्रतिमा पाठवली'), timestamp, photoDataUri: photo || undefined }]);
     setIsLoading(true);
+    
+    // Start animation logic
+    const steps = INITIAL_STEPS.map(s => ({ ...s, status: 'pending' as const }));
+    setReasoningSteps(steps);
 
     const langNameMap: Record<string, string> = {
       'EN': 'English',
@@ -419,7 +399,15 @@ export function ChatInterface() {
     };
 
     try {
-      runReasoningAnimation();
+      // Logic simulation
+      for(let i=0; i<3; i++) {
+        steps[i].status = 'loading';
+        setReasoningSteps([...steps]);
+        await new Promise(r => setTimeout(r, 400));
+        steps[i].status = 'completed';
+      }
+      steps[3].status = 'loading';
+      setReasoningSteps([...steps]);
 
       const result = await chatAction(
         user?.uid || 'patient123', 
@@ -429,7 +417,12 @@ export function ChatInterface() {
         langNameMap[lang]
       );
       
-      await finishReasoningAnimation();
+      steps[3].status = 'completed';
+      steps[4].status = 'loading';
+      setReasoningSteps([...steps]);
+      await new Promise(r => setTimeout(r, 200));
+      steps[4].status = 'completed';
+      setReasoningSteps([...steps]);
 
       const assistantTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       
@@ -446,17 +439,25 @@ export function ChatInterface() {
 
       setMessages(prev => [...prev, { 
         role: 'assistant', 
-        content: result.response,
+        content: result.response || "I'm sorry, I couldn't process your request.",
         timestamp: assistantTimestamp,
         traceUrl: result.trace_url || undefined,
         orderId: result.order_id,
         orderDetails: result.order_details,
         entities: result.entities
       }]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Chat Error:', error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Pharmacy service offline.' });
-      setReasoningSteps(INITIAL_STEPS);
+      const errorMsg = error.message || 'Service offline';
+      toast({ variant: 'destructive', title: 'Error', description: errorMsg });
+      
+      setReasoningSteps(prev => prev.map(s => s.status === 'loading' ? { ...s, status: 'failed' } : s));
+      
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: `I encountered a clinical logic error: ${errorMsg}. Please try rephrasing your request.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }]);
     } finally {
       setIsLoading(false);
     }
@@ -688,7 +689,7 @@ export function ChatInterface() {
                   </SelectTrigger>
                   <SelectContent>
                     {inventory.map(med => (
-                      <SelectItem key={med.id} value={med.id}>{med.name} ({med.dosage})</SelectItem>
+                      <SelectItem key={med.id} value={med.id}>{med?.name || 'Unknown'} ({med?.dosage || 'N/A'})</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -738,6 +739,7 @@ export function ChatInterface() {
                 "p-3 rounded-xl border transition-all duration-300",
                 step.status === 'completed' ? "bg-[#F0FDF4] border-[#DCFCE7]" : 
                 step.status === 'loading' ? "bg-primary/5 border-primary/10 animate-pulse" : 
+                step.status === 'failed' ? "bg-destructive/5 border-destructive/20" :
                 "bg-slate-50/50 opacity-40"
               )}>
                 <div className="flex items-center justify-between mb-1">
@@ -746,9 +748,12 @@ export function ChatInterface() {
                     <Badge className="bg-[#DCFCE7] text-[#166534] border-none text-[8px] h-4 px-1">{t.stepStatus.success}</Badge>
                   )}
                   {step.status === 'loading' && <Loader2 className="h-2.5 w-2.5 animate-spin text-primary" />}
+                  {step.status === 'failed' && (
+                    <Badge variant="destructive" className="border-none text-[8px] h-4 px-1">{t.stepStatus.failed}</Badge>
+                  )}
                 </div>
                 <div className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">
-                  {step.status === 'completed' ? t.stepStatus.verified : step.status === 'loading' ? t.stepStatus.processing : t.stepStatus.awaiting}
+                  {step.status === 'completed' ? t.stepStatus.verified : step.status === 'loading' ? t.stepStatus.processing : step.status === 'failed' ? 'Error detected' : t.stepStatus.awaiting}
                 </div>
               </div>
             ))}

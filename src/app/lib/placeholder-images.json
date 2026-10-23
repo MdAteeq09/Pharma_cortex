@@ -12,6 +12,12 @@
       "description": "AI Digital Assistant",
       "imageUrl": "https://picsum.photos/seed/curacare2/400/400",
       "imageHint": "artificial intelligence"
+    },
+    {
+      "id": "medication-default",
+      "description": "Generic pharmaceutical medication",
+      "imageUrl": "https://picsum.photos/seed/med-default/400/400",
+      "imageHint": "medicine bottle"
     }
   ]
 }

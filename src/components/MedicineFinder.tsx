@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Search, X, ShoppingCart, Plus, Minus, Info, ClipboardList, User, Package, ShieldCheck, Heart, LayoutGrid, List, PhoneCall, Trash2, ArrowRight } from 'lucide-react';
+import { Search, X, ShoppingCart, Plus, Minus, Info, ClipboardList, User, Package, ShieldCheck, Heart, LayoutGrid, List, PhoneCall, Trash2, ArrowRight, Loader2, Pill } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
@@ -144,7 +145,6 @@ export function MedicineFinder() {
       setIsCheckoutOpen(false);
       toast({ title: 'Order Successful', description: 'Your medications are being prepared.' });
       
-      // Refresh inventory
       const meds = await getInventory();
       setMedicines(meds);
     } catch (err: any) {
@@ -198,8 +198,14 @@ export function MedicineFinder() {
                     const med = medicines.find(m => m.id === order.medicine_id);
                     return (
                       <div key={order.id} className="flex items-center gap-3 p-2 rounded-lg bg-slate-50 border border-slate-100">
-                        <div className="bg-white p-1.5 rounded-lg border shadow-sm">
-                          <Package className="h-4 w-4 text-primary" />
+                        <div className="relative h-10 w-10 bg-white rounded-lg border shadow-sm overflow-hidden shrink-0">
+                          <Image 
+                            src={med?.imageUrl || `https://picsum.photos/seed/${order.medicine_id}/100/100`} 
+                            alt={med?.name || 'Medication'}
+                            fill
+                            className="object-contain p-1"
+                            data-ai-hint="medicine product"
+                          />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-bold text-slate-700 truncate">{med?.name || 'Medication'}</p>
@@ -224,7 +230,6 @@ export function MedicineFinder() {
 
       {/* Main Content: Medicine Finder */}
       <div className="lg:col-span-6 flex flex-col gap-6">
-        {/* Search & Header */}
         <div className="bg-gradient-to-br from-primary to-indigo-700 p-8 rounded-3xl shadow-xl text-white relative overflow-hidden">
           <div className="absolute right-0 top-0 w-64 h-64 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl" />
           <div className="relative z-10 flex items-center gap-6">
@@ -252,7 +257,6 @@ export function MedicineFinder() {
           </div>
         </div>
 
-        {/* Filters */}
         <div className="space-y-6 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
           <div className="space-y-2">
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Medicine Categories</p>
@@ -307,10 +311,9 @@ export function MedicineFinder() {
           </div>
         </div>
 
-        {/* Sorting & Grid */}
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold text-slate-500">
-            Showing <span className="text-primary">{filteredMedicines.length} medicines</span> from current inventory
+            Showing <span className="text-primary">{filteredMedicines.length} medicines</span>
           </p>
           <div className="flex items-center gap-3">
             <Select value={sortBy} onValueChange={setSortBy}>
@@ -324,14 +327,9 @@ export function MedicineFinder() {
                 <SelectItem value="price-high">Price (High to Low)</SelectItem>
               </SelectContent>
             </Select>
-            <div className="flex border rounded-xl overflow-hidden bg-white">
-              <Button variant="ghost" size="icon" className="h-9 w-9 bg-slate-100 text-primary rounded-none"><LayoutGrid className="h-4 w-4" /></Button>
-              <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-400 rounded-none"><List className="h-4 w-4" /></Button>
-            </div>
           </div>
         </div>
 
-        {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {isLoading ? (
             <div className="col-span-full flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-dashed">
@@ -343,30 +341,21 @@ export function MedicineFinder() {
               <Package className="h-12 w-12 text-slate-200 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-slate-600">No medicines found</h3>
               <p className="text-slate-400 mt-2">Try adjusting your filters or search query.</p>
-              <Button variant="link" className="mt-4 font-bold" onClick={() => { setSearchQuery(''); setCategoryFilter('All'); setStockFilter('All'); setPrescriptionFilter('All'); }}>Clear All Filters</Button>
             </div>
           ) : (
             filteredMedicines.map((med) => (
               <Card key={med.id} className="group overflow-hidden border-none shadow-md hover:shadow-xl transition-all duration-300 bg-white rounded-3xl flex flex-col">
                 <div className="relative aspect-[4/3] bg-slate-50 p-4">
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  
-                  {/* Stock Indicator */}
-                  <div className="absolute top-4 left-4 z-10 flex gap-2">
+                  <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
                     <Badge className={cn(
                       "border-none font-bold text-[10px] px-2.5 py-1",
                       med.stock_qty <= 0 ? "bg-red-500 text-white" : 
                       med.stock_qty < med.reorder_threshold ? "bg-orange-500 text-white" : 
                       "bg-emerald-500 text-white"
                     )}>
-                      <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse mr-2 inline-block" />
                       {med.stock_qty <= 0 ? 'Out of Stock' : med.stock_qty < med.reorder_threshold ? `Low Stock: ${med.stock_qty}` : `In Stock: ${med.stock_qty}`}
                     </Badge>
                   </div>
-
-                  <Button variant="secondary" size="icon" className="absolute top-4 right-4 z-10 h-8 w-8 rounded-full shadow-sm bg-white/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all">
-                    <Heart className="h-4 w-4 text-slate-600" />
-                  </Button>
 
                   <div className="w-full h-full relative">
                     <Image 
@@ -374,6 +363,7 @@ export function MedicineFinder() {
                       alt={med.name}
                       fill
                       className="object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500"
+                      data-ai-hint="medicine product"
                     />
                   </div>
                 </div>
@@ -390,29 +380,14 @@ export function MedicineFinder() {
                       "font-bold text-[9px] uppercase tracking-wider border-2",
                       med.prescription_required ? "text-red-600 border-red-100 bg-red-50" : "text-emerald-600 border-emerald-100 bg-emerald-50"
                     )}>
-                      {med.prescription_required ? 'Prescription Required' : 'No Prescription Required'}
+                      {med.prescription_required ? 'Rx Required' : 'OTC'}
                     </Badge>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-2">
-                    <div className="flex items-center border-2 rounded-xl px-2 h-10 bg-slate-50 flex-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400"><Minus className="h-3 w-3" /></Button>
-                      <span className="flex-1 text-center font-black text-sm">1</span>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400"><Plus className="h-3 w-3" /></Button>
-                    </div>
-                    <Button 
-                      size="icon" 
-                      className="h-10 w-10 rounded-xl bg-primary shadow-lg shadow-primary/20 hover:scale-105 transition-transform"
-                      onClick={() => addToCart(med)}
-                    >
-                      <ShoppingCart className="h-4 w-4" />
-                    </Button>
                   </div>
                 </CardContent>
 
                 <CardFooter className="p-6 pt-0 gap-2">
-                  <Button variant="outline" className="flex-1 text-xs font-bold rounded-xl h-10 border-2" onClick={() => setSelectedMed(med)}>View Details</Button>
-                  <Button className="flex-1 text-xs font-bold rounded-xl h-10 bg-indigo-600 hover:bg-indigo-700 shadow-md" onClick={() => addToCart(med)}>Add to Order</Button>
+                  <Button variant="outline" className="flex-1 text-xs font-bold rounded-xl h-10 border-2" onClick={() => setSelectedMed(med)}>Details</Button>
+                  <Button className="flex-1 text-xs font-bold rounded-xl h-10 bg-indigo-600 hover:bg-indigo-700 shadow-md" onClick={() => addToCart(med)}>Add to Cart</Button>
                 </CardFooter>
               </Card>
             ))
@@ -438,8 +413,8 @@ export function MedicineFinder() {
                   <ShoppingCart className="h-12 w-12 text-slate-200" />
                 </div>
                 <div>
-                  <h4 className="font-black text-slate-800">No medicines added yet</h4>
-                  <p className="text-xs text-slate-400">Search and add medicines to place an order</p>
+                  <h4 className="font-black text-slate-800">No items added</h4>
+                  <p className="text-xs text-slate-400">Search and add medications</p>
                 </div>
               </div>
             ) : (
@@ -452,6 +427,7 @@ export function MedicineFinder() {
                         alt={item.medicine.name}
                         fill
                         className="object-contain p-2 mix-blend-multiply"
+                        data-ai-hint="medicine product"
                       />
                     </div>
                     <div className="flex-1 min-w-0 space-y-1">
@@ -495,42 +471,10 @@ export function MedicineFinder() {
               onClick={handleCheckout}
             >
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-              Proceed to Checkout <ArrowRight className="h-4 w-4" />
+              Complete Order <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
         </CardContent>
-        
-        {/* Quick Categories & Help */}
-        <div className="p-4 space-y-6">
-           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Quick Categories</p>
-              <button className="text-[10px] font-bold text-primary hover:underline">View All</button>
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {['Pain Relief', 'Antibiotics', 'Vitamins', 'Respiratory'].map((cat, i) => (
-                <div key={i} className="flex flex-col items-center gap-1">
-                  <div className="h-10 w-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 hover:bg-indigo-600 hover:text-white transition-colors cursor-pointer">
-                    <LayoutGrid className="h-4 w-4" />
-                  </div>
-                  <span className="text-[8px] font-bold text-slate-500 text-center">{cat}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-4 bg-indigo-600 rounded-2xl text-white space-y-3 relative overflow-hidden">
-            <div className="absolute right-0 bottom-0 w-24 h-24 bg-white/10 rounded-full -mb-10 -mr-10" />
-            <div className="flex items-center gap-3 relative z-10">
-              <PhoneCall className="h-5 w-5" />
-              <p className="text-xs font-black">Need Help?</p>
-            </div>
-            <p className="text-[10px] text-white/80 leading-relaxed relative z-10">For medicine related queries, please contact our pharmacist.</p>
-            <Button size="sm" variant="secondary" className="w-full text-[10px] font-bold h-7 bg-white text-indigo-600 rounded-lg relative z-10">
-              Contact Pharmacist
-            </Button>
-          </div>
-        </div>
       </Card>
 
       {/* Details Dialog */}
@@ -544,6 +488,7 @@ export function MedicineFinder() {
                   alt={selectedMed.name}
                   fill
                   className="object-contain mix-blend-multiply"
+                  data-ai-hint="medicine packaging"
                 />
                 <Badge className="absolute top-6 left-6 bg-primary text-white border-none font-bold uppercase text-[9px]">
                   {selectedMed.category}
@@ -573,13 +518,12 @@ export function MedicineFinder() {
                     "w-full justify-center py-2 font-black text-[10px] uppercase tracking-widest border-2",
                     selectedMed.prescription_required ? "text-red-600 border-red-100 bg-red-50" : "text-emerald-600 border-emerald-100 bg-emerald-50"
                   )}>
-                    {selectedMed.prescription_required ? 'Legal Prescription Required' : 'Over The Counter (OTC)'}
+                    {selectedMed.prescription_required ? 'Clinical Verification Required' : 'OTC Approved'}
                   </Badge>
                 </div>
 
                 <DialogFooter className="sm:justify-start gap-2 pt-4">
-                  <Button className="flex-1 bg-primary text-white font-black rounded-2xl h-12 shadow-lg shadow-primary/20" onClick={() => { addToCart(selectedMed); setSelectedMed(null); }}>Add to Order</Button>
-                  <Button variant="outline" className="h-12 w-12 rounded-2xl border-2 p-0"><Heart className="h-5 w-5" /></Button>
+                  <Button className="flex-1 bg-primary text-white font-black rounded-2xl h-12 shadow-lg shadow-primary/20" onClick={() => { addToCart(selectedMed); setSelectedMed(null); }}>Add to Cart</Button>
                 </DialogFooter>
               </div>
             </div>
@@ -596,11 +540,11 @@ export function MedicineFinder() {
             </div>
             <DialogTitle className="text-2xl font-black text-slate-800">Verification Required</DialogTitle>
             <DialogDescription className="font-medium text-slate-500">
-              One or more items in your cart require a physical prescription for clinical fulfillment.
+              One or more items in your cart require a clinical prescription for fulfillment.
             </DialogDescription>
           </DialogHeader>
           <div className="py-6 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center gap-4 bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer">
-            <LayoutGrid className="h-10 w-10 text-slate-300" />
+            <Pill className="h-10 w-10 text-slate-300" />
             <div className="text-center">
               <p className="text-sm font-bold text-slate-700">Upload Prescription Photo</p>
               <p className="text-[10px] text-slate-400 uppercase font-bold mt-1">JPEG, PNG or PDF supported</p>
@@ -617,14 +561,5 @@ export function MedicineFinder() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-function Loader2({ className }: { className?: string }) {
-  return (
-    <svg className={cn("animate-spin", className)} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-    </svg>
   );
 }

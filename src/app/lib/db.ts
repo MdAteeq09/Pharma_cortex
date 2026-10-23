@@ -43,178 +43,201 @@ export type RefillAlert = {
 
 const globalStore = global as any;
 
+const INITIAL_MEDICINES: Medicine[] = [
+  { 
+    id: '16066', 
+    name: 'Panthenol Spray', 
+    category: 'Skin Care', 
+    stock_qty: 85, 
+    reorder_threshold: 20, 
+    prescription_required: false, 
+    dosage: '130 g', 
+    unit_price: 160.95, 
+    unit: 'Spray', 
+    description: 'Schaumspray zur Anwendung auf der Haut. Fördert die Regeneration gereizter oder geschädigter Haut.', 
+    imageUrl: 'https://mldrzrohgleb.i.optimole.com/DZ7UBIM-7k3QV524/w:300/h:300/q:auto/https://farmakom.ua/wp-content/uploads/2019/03/Pantenol-sprej-aerozol-58-g-130-g.jpg' 
+  },
+  { 
+    id: '976308', 
+    name: 'NORSAN Omega-3 Total', 
+    category: 'Supplements', 
+    stock_qty: 42, 
+    reorder_threshold: 15, 
+    prescription_required: false, 
+    dosage: '200 ml', 
+    unit_price: 270.00, 
+    unit: 'Bottle', 
+    description: 'Flüssiges Omega-3 aus Fisch. Unterstützt Herz, Gehirn und Gelenke.', 
+    imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '977179', 
+    name: 'NORSAN Omega-3 Vegan', 
+    category: 'Supplements', 
+    stock_qty: 30, 
+    reorder_threshold: 10, 
+    prescription_required: false, 
+    dosage: '100 ml', 
+    unit_price: 290.00, 
+    unit: 'Bottle', 
+    description: 'Pflanzliches Omega-3 aus Algen. Geeignet für Vegetarier und Veganer.', 
+    imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '993687', 
+    name: 'NORSAN Omega-3 Kapseln', 
+    category: 'Supplements', 
+    stock_qty: 60, 
+    reorder_threshold: 15, 
+    prescription_required: false, 
+    dosage: '120 st', 
+    unit_price: 290.00, 
+    unit: 'Capsules', 
+    description: 'Omega-3-Kapseln zur täglichen Nahrungsergänzung.', 
+    imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '1225428', 
+    name: 'Vividrin iso EDO Augentropfen', 
+    category: 'Eye Care', 
+    stock_qty: 45, 
+    reorder_threshold: 10, 
+    prescription_required: false, 
+    dosage: '30x0.5 ml', 
+    unit_price: 82.80, 
+    unit: 'Vials', 
+    description: 'Konservierungsmittelfreie Augentropfen zur Linderung allergischer Beschwerden.', 
+    imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '202796', 
+    name: 'Aqualibra 80mg', 
+    category: 'Urology', 
+    stock_qty: 55, 
+    reorder_threshold: 12, 
+    prescription_required: false, 
+    dosage: '60 st', 
+    unit_price: 278.20, 
+    unit: 'Tablets', 
+    description: 'Pflanzliches Arzneimittel zur Unterstützung der Blasenfunktion.', 
+    imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '1103035', 
+    name: 'Vitasprint Pro Energie', 
+    category: 'Vitamins', 
+    stock_qty: 110, 
+    reorder_threshold: 25, 
+    prescription_required: false, 
+    dosage: '8 st', 
+    unit_price: 159.50, 
+    unit: 'Vials', 
+    description: 'Nahrungsergänzungsmittel mit B-Vitaminen und Aminosäuren.', 
+    imageUrl: 'https://images.unsplash.com/photo-1616671285410-0937a0980b6a?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '27955', 
+    name: 'Cystinol akut', 
+    category: 'Urology', 
+    stock_qty: 38, 
+    reorder_threshold: 10, 
+    prescription_required: false, 
+    dosage: '60 st', 
+    unit_price: 265.00, 
+    unit: 'Tablets', 
+    description: 'Pflanzliches Arzneimittel zur Behandlung akuter Harnwegsinfektionen.', 
+    imageUrl: 'https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '30955', 
+    name: 'Cromo-ratiopharm Augentropfen', 
+    category: 'Eye Care', 
+    stock_qty: 70, 
+    reorder_threshold: 15, 
+    prescription_required: false, 
+    dosage: '20x0.5 ml', 
+    unit_price: 75.90, 
+    unit: 'Vials', 
+    description: 'Antiallergische Augentropfen zur Vorbeugung allergischer Reaktionen.', 
+    imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '1162261', 
+    name: 'Kijimea Reizdarm PRO', 
+    category: 'Digestive', 
+    stock_qty: 55, 
+    reorder_threshold: 15, 
+    prescription_required: false, 
+    dosage: '28 st', 
+    unit_price: 389.90, 
+    unit: 'Capsules', 
+    description: 'Medizinisches Produkt zur Linderung von Symptomen des Reizdarmsyndroms.', 
+    imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '1240782', 
+    name: 'Mucosolvan 1 mal täglich', 
+    category: 'Respiratory', 
+    stock_qty: 48, 
+    reorder_threshold: 10, 
+    prescription_required: false, 
+    dosage: '50 st', 
+    unit_price: 399.70, 
+    unit: 'Capsules', 
+    description: 'Langwirksames Arzneimittel zur Schleimlösung bei Husten.', 
+    imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '1329121', 
+    name: 'Paracetamol 500 mg', 
+    category: 'Pain Relief', 
+    stock_qty: 500, 
+    reorder_threshold: 50, 
+    prescription_required: false, 
+    dosage: '20 st', 
+    unit_price: 25.00, 
+    unit: 'Tablets', 
+    description: 'Schmerz- und fiebersenkendes Arzneimittel.', 
+    imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=400' 
+  },
+  { 
+    id: '202006', 
+    name: 'Ramipril 10 mg', 
+    category: 'Cardiac', 
+    stock_qty: 90, 
+    reorder_threshold: 20, 
+    prescription_required: true, 
+    dosage: '20 st', 
+    unit_price: 125.90, 
+    unit: 'Tablets', 
+    description: 'Verschreibungspflichtiges Arzneimittel bei Behandlung von Bluthochdruck.', 
+    imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=400' 
+  }
+];
+
+/**
+ * CLINICAL DATA SYNC LOGIC
+ * Ensures that changes made in the code (like imageUrl) are reflected 
+ * in the dashboard without losing dynamic state (like stock_qty).
+ */
 if (!globalStore.medicines) {
-  globalStore.medicines = [
-    { 
-      id: '16066', 
-      name: 'Panthenol Spray', 
-      category: 'Skin Care', 
-      stock_qty: 85, 
-      reorder_threshold: 20, 
-      prescription_required: false, 
-      dosage: '130 g', 
-      unit_price: 160.95, 
-      unit: 'Spray', 
-      description: 'Schaumspray zur Anwendung auf der Haut. Fördert die Regeneration gereizter oder geschädigter Haut.', 
-      imageUrl: 'https://images.unsplash.com/photo-1576089172869-4f5f6f315620?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '976308', 
-      name: 'NORSAN Omega-3 Total', 
-      category: 'Supplements', 
-      stock_qty: 42, 
-      reorder_threshold: 15, 
-      prescription_required: false, 
-      dosage: '200 ml', 
-      unit_price: 270.00, 
-      unit: 'Bottle', 
-      description: 'Flüssiges Omega-3 aus Fisch. Unterstützt Herz, Gehirn und Gelenke.', 
-      imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '977179', 
-      name: 'NORSAN Omega-3 Vegan', 
-      category: 'Supplements', 
-      stock_qty: 30, 
-      reorder_threshold: 10, 
-      prescription_required: false, 
-      dosage: '100 ml', 
-      unit_price: 290.00, 
-      unit: 'Bottle', 
-      description: 'Pflanzliches Omega-3 aus Algen. Geeignet für Vegetarier und Veganer.', 
-      imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '993687', 
-      name: 'NORSAN Omega-3 Kapseln', 
-      category: 'Supplements', 
-      stock_qty: 60, 
-      reorder_threshold: 15, 
-      prescription_required: false, 
-      dosage: '120 st', 
-      unit_price: 290.00, 
-      unit: 'Capsules', 
-      description: 'Omega-3-Kapseln zur täglichen Nahrungsergänzung.', 
-      imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '1225428', 
-      name: 'Vividrin iso EDO Augentropfen', 
-      category: 'Eye Care', 
-      stock_qty: 45, 
-      reorder_threshold: 10, 
-      prescription_required: false, 
-      dosage: '30x0.5 ml', 
-      unit_price: 82.80, 
-      unit: 'Vials', 
-      description: 'Konservierungsmittelfreie Augentropfen zur Linderung allergischer Beschwerden.', 
-      imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '202796', 
-      name: 'Aqualibra 80mg', 
-      category: 'Urology', 
-      stock_qty: 55, 
-      reorder_threshold: 12, 
-      prescription_required: false, 
-      dosage: '60 st', 
-      unit_price: 278.20, 
-      unit: 'Tablets', 
-      description: 'Pflanzliches Arzneimittel zur Unterstützung der Blasenfunktion.', 
-      imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '1103035', 
-      name: 'Vitasprint Pro Energie', 
-      category: 'Vitamins', 
-      stock_qty: 110, 
-      reorder_threshold: 25, 
-      prescription_required: false, 
-      dosage: '8 st', 
-      unit_price: 159.50, 
-      unit: 'Vials', 
-      description: 'Nahrungsergänzungsmittel mit B-Vitaminen und Aminosäuren.', 
-      imageUrl: 'https://images.unsplash.com/photo-1616671285410-0937a0980b6a?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '27955', 
-      name: 'Cystinol akut', 
-      category: 'Urology', 
-      stock_qty: 38, 
-      reorder_threshold: 10, 
-      prescription_required: false, 
-      dosage: '60 st', 
-      unit_price: 265.00, 
-      unit: 'Tablets', 
-      description: 'Pflanzliches Arzneimittel zur Behandlung akuter Harnwegsinfektionen.', 
-      imageUrl: 'https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '30955', 
-      name: 'Cromo-ratiopharm Augentropfen', 
-      category: 'Eye Care', 
-      stock_qty: 70, 
-      reorder_threshold: 15, 
-      prescription_required: false, 
-      dosage: '20x0.5 ml', 
-      unit_price: 75.90, 
-      unit: 'Vials', 
-      description: 'Antiallergische Augentropfen zur Vorbeugung allergischer Reaktionen.', 
-      imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '1162261', 
-      name: 'Kijimea Reizdarm PRO', 
-      category: 'Digestive', 
-      stock_qty: 55, 
-      reorder_threshold: 15, 
-      prescription_required: false, 
-      dosage: '28 st', 
-      unit_price: 389.90, 
-      unit: 'Capsules', 
-      description: 'Medizinisches Produkt zur Linderung von Symptomen des Reizdarmsyndroms.', 
-      imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '1240782', 
-      name: 'Mucosolvan 1 mal täglich', 
-      category: 'Respiratory', 
-      stock_qty: 48, 
-      reorder_threshold: 10, 
-      prescription_required: false, 
-      dosage: '50 st', 
-      unit_price: 399.70, 
-      unit: 'Capsules', 
-      description: 'Langwirksames Arzneimittel zur Schleimlösung bei Husten.', 
-      imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '1329121', 
-      name: 'Paracetamol 500 mg', 
-      category: 'Pain Relief', 
-      stock_qty: 500, 
-      reorder_threshold: 50, 
-      prescription_required: false, 
-      dosage: '20 st', 
-      unit_price: 25.00, 
-      unit: 'Tablets', 
-      description: 'Schmerz- und fiebersenkendes Arzneimittel.', 
-      imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=400' 
-    },
-    { 
-      id: '202006', 
-      name: 'Ramipril 10 mg', 
-      category: 'Cardiac', 
-      stock_qty: 90, 
-      reorder_threshold: 20, 
-      prescription_required: true, 
-      dosage: '20 st', 
-      unit_price: 125.90, 
-      unit: 'Tablets', 
-      description: 'Verschreibungspflichtiges Arzneimittel bei Behandlung von Bluthochdruck.', 
-      imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=400' 
+  globalStore.medicines = [...INITIAL_MEDICINES];
+} else {
+  // Sync static properties from the code to the live store
+  INITIAL_MEDICINES.forEach(sourceMed => {
+    const liveMed = globalStore.medicines.find((m: any) => m.id === sourceMed.id);
+    if (liveMed) {
+      liveMed.imageUrl = sourceMed.imageUrl;
+      liveMed.name = sourceMed.name;
+      liveMed.category = sourceMed.category;
+      liveMed.description = sourceMed.description;
+      liveMed.unit_price = sourceMed.unit_price;
+      liveMed.dosage = sourceMed.dosage;
+      // Note: We do NOT overwrite stock_qty to preserve user mutations
+    } else {
+      globalStore.medicines.push(sourceMed);
     }
-  ];
+  });
 }
 
 if (!globalStore.orders) {

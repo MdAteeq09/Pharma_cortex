@@ -56,7 +56,7 @@ if (!globalStore.medicines) {
       unit_price: 160.95, 
       unit: 'Spray', 
       description: 'Schaumspray zur Anwendung auf der Haut. Fördert die Regeneration gereizter oder geschädigter Haut.', 
-      imageUrl: 'https://images.unsplash.com/photo-1626285491036-f81d14f6b1e6?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1576089172869-4f5f6f315620?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '976308', 
@@ -69,7 +69,7 @@ if (!globalStore.medicines) {
       unit_price: 270.00, 
       unit: 'Bottle', 
       description: 'Flüssiges Omega-3 aus Fisch. Unterstützt Herz, Gehirn und Gelenke.', 
-      imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '977179', 
@@ -82,7 +82,7 @@ if (!globalStore.medicines) {
       unit_price: 290.00, 
       unit: 'Bottle', 
       description: 'Pflanzliches Omega-3 aus Algen. Geeignet für Vegetarier und Veganer.', 
-      imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '993687', 
@@ -95,7 +95,7 @@ if (!globalStore.medicines) {
       unit_price: 290.00, 
       unit: 'Capsules', 
       description: 'Omega-3-Kapseln zur täglichen Nahrungsergänzung.', 
-      imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1550572017-ed20015ade08?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '1225428', 
@@ -108,7 +108,7 @@ if (!globalStore.medicines) {
       unit_price: 82.80, 
       unit: 'Vials', 
       description: 'Konservierungsmittelfreie Augentropfen zur Linderung allergischer Beschwerden.', 
-      imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '202796', 
@@ -121,7 +121,7 @@ if (!globalStore.medicines) {
       unit_price: 278.20, 
       unit: 'Tablets', 
       description: 'Pflanzliches Arzneimittel zur Unterstützung der Blasenfunktion.', 
-      imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '1103035', 
@@ -134,7 +134,7 @@ if (!globalStore.medicines) {
       unit_price: 159.50, 
       unit: 'Vials', 
       description: 'Nahrungsergänzungsmittel mit B-Vitaminen und Aminosäuren.', 
-      imageUrl: 'https://images.unsplash.com/photo-1616671285410-0937a0980b6a?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1616671285410-0937a0980b6a?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '27955', 
@@ -147,7 +147,7 @@ if (!globalStore.medicines) {
       unit_price: 265.00, 
       unit: 'Tablets', 
       description: 'Pflanzliches Arzneimittel zur Behandlung akuter Harnwegsinfektionen.', 
-      imageUrl: 'https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '30955', 
@@ -160,7 +160,7 @@ if (!globalStore.medicines) {
       unit_price: 75.90, 
       unit: 'Vials', 
       description: 'Antiallergische Augentropfen zur Vorbeugung allergischer Reaktionen.', 
-      imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1628771065518-0d82f1938462?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '1162261', 
@@ -173,7 +173,7 @@ if (!globalStore.medicines) {
       unit_price: 389.90, 
       unit: 'Capsules', 
       description: 'Medizinisches Produkt zur Linderung von Symptomen des Reizdarmsyndroms.', 
-      imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '1240782', 
@@ -186,7 +186,7 @@ if (!globalStore.medicines) {
       unit_price: 399.70, 
       unit: 'Capsules', 
       description: 'Langwirksames Arzneimittel zur Schleimlösung bei Husten.', 
-      imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '1329121', 
@@ -199,7 +199,7 @@ if (!globalStore.medicines) {
       unit_price: 25.00, 
       unit: 'Tablets', 
       description: 'Schmerz- und fiebersenkendes Arzneimittel.', 
-      imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=400' 
     },
     { 
       id: '202006', 
@@ -212,7 +212,7 @@ if (!globalStore.medicines) {
       unit_price: 125.90, 
       unit: 'Tablets', 
       description: 'Verschreibungspflichtiges Arzneimittel bei Behandlung von Bluthochdruck.', 
-      imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=300' 
+      imageUrl: 'https://images.unsplash.com/photo-1471864190281-ad5f9f81ce4c?auto=format&fit=crop&q=80&w=400&h=400' 
     }
   ];
 }

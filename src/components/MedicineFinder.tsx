@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -32,6 +31,36 @@ import {
 } from "@/components/ui/dialog";
 
 const CATEGORIES = ['All', 'Pain Relief', 'Antibiotics', 'Vitamins', 'Respiratory', 'Digestive', 'Skin Care', 'Diabetes', 'Cardiac', 'Supplements', 'Eye Care', 'Urology'];
+
+const DEFAULT_MED_IMAGE = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=400&h=300';
+
+function MedicineImage({ src, alt, medicineId }: { src?: string; alt: string; medicineId: string }) {
+  const [imgSrc, setImgSrc] = useState(src || DEFAULT_MED_IMAGE);
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setImgSrc(src || DEFAULT_MED_IMAGE);
+    setHasError(false);
+  }, [src]);
+
+  return (
+    <div className="w-full h-full relative">
+      <Image 
+        src={imgSrc} 
+        alt={alt}
+        fill
+        className="object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500"
+        data-ai-hint="medicine product"
+        onError={() => {
+          if (!hasError) {
+            setImgSrc(DEFAULT_MED_IMAGE);
+            setHasError(true);
+          }
+        }}
+      />
+    </div>
+  );
+}
 
 export function MedicineFinder() {
   const { user, name: userName, language } = useFirebase();
@@ -156,7 +185,6 @@ export function MedicineFinder() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full pb-20">
-      {/* Left Sidebar: Patient Context */}
       <Card className="hidden lg:flex lg:col-span-3 border-none shadow-sm bg-white flex-col max-h-[calc(100vh-140px)]">
         <CardHeader className="bg-slate-50/50 border-b">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
@@ -199,12 +227,10 @@ export function MedicineFinder() {
                     return (
                       <div key={order.id} className="flex items-center gap-3 p-2 rounded-lg bg-slate-50 border border-slate-100">
                         <div className="relative h-10 w-10 bg-white rounded-lg border shadow-sm overflow-hidden shrink-0">
-                          <Image 
-                            src={med?.imageUrl || `https://picsum.photos/seed/${order.medicine_id}/100/100`} 
+                          <MedicineImage 
+                            src={med?.imageUrl} 
                             alt={med?.name || 'Medication'}
-                            fill
-                            className="object-contain p-1"
-                            data-ai-hint="medicine product"
+                            medicineId={order.medicine_id}
                           />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -228,7 +254,6 @@ export function MedicineFinder() {
         </CardContent>
       </Card>
 
-      {/* Main Content: Medicine Finder */}
       <div className="lg:col-span-6 flex flex-col gap-6">
         <div className="bg-gradient-to-br from-primary to-indigo-700 p-8 rounded-3xl shadow-xl text-white relative overflow-hidden">
           <div className="absolute right-0 top-0 w-64 h-64 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl" />
@@ -357,15 +382,7 @@ export function MedicineFinder() {
                     </Badge>
                   </div>
 
-                  <div className="w-full h-full relative">
-                    <Image 
-                      src={med.imageUrl || `https://picsum.photos/seed/${med.id}/400/300`} 
-                      alt={med.name}
-                      fill
-                      className="object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-500"
-                      data-ai-hint="medicine product"
-                    />
-                  </div>
+                  <MedicineImage src={med.imageUrl} alt={med.name} medicineId={med.id} />
                 </div>
 
                 <CardContent className="p-6 flex-1 space-y-4">
@@ -395,7 +412,6 @@ export function MedicineFinder() {
         </div>
       </div>
 
-      {/* Right Sidebar: Your Order */}
       <Card className="lg:col-span-3 border-none shadow-sm bg-white flex flex-col max-h-[calc(100vh-140px)]">
         <CardHeader className="bg-slate-50/50 border-b">
           <CardTitle className="text-lg font-bold flex items-center justify-between">
@@ -422,13 +438,7 @@ export function MedicineFinder() {
                 {cart.map((item) => (
                   <div key={item.medicine.id} className="group relative flex items-center gap-4 animate-in slide-in-from-right-4">
                     <div className="relative h-16 w-16 bg-slate-50 rounded-2xl overflow-hidden border shrink-0">
-                      <Image 
-                        src={item.medicine.imageUrl || `https://picsum.photos/seed/${item.medicine.id}/400/300`} 
-                        alt={item.medicine.name}
-                        fill
-                        className="object-contain p-2 mix-blend-multiply"
-                        data-ai-hint="medicine product"
-                      />
+                      <MedicineImage src={item.medicine.imageUrl} alt={item.medicine.name} medicineId={item.medicine.id} />
                     </div>
                     <div className="flex-1 min-w-0 space-y-1">
                       <p className="text-sm font-black text-slate-800 truncate">{item.medicine.name}</p>
@@ -477,19 +487,12 @@ export function MedicineFinder() {
         </CardContent>
       </Card>
 
-      {/* Details Dialog */}
       <Dialog open={!!selectedMed} onOpenChange={(open) => !open && setSelectedMed(null)}>
         <DialogContent className="sm:max-w-2xl rounded-3xl overflow-hidden p-0 border-none shadow-2xl">
           {selectedMed && (
             <div className="grid grid-cols-1 md:grid-cols-2">
               <div className="relative aspect-square bg-slate-50 p-10">
-                <Image 
-                  src={selectedMed.imageUrl || `https://picsum.photos/seed/${selectedMed.id}/400/300`} 
-                  alt={selectedMed.name}
-                  fill
-                  className="object-contain mix-blend-multiply"
-                  data-ai-hint="medicine packaging"
-                />
+                <MedicineImage src={selectedMed.imageUrl} alt={selectedMed.name} medicineId={selectedMed.id} />
                 <Badge className="absolute top-6 left-6 bg-primary text-white border-none font-bold uppercase text-[9px]">
                   {selectedMed.category}
                 </Badge>
@@ -531,7 +534,6 @@ export function MedicineFinder() {
         </DialogContent>
       </Dialog>
 
-      {/* Prescription Modal */}
       <Dialog open={isPrescriptionModalOpen} onOpenChange={setIsPrescriptionModalOpen}>
         <DialogContent className="sm:max-w-md rounded-3xl">
           <DialogHeader className="text-center space-y-3">

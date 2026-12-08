@@ -445,21 +445,26 @@ export function FloatingPharmacyAssistant() {
         aria-expanded={isOpen}
         aria-label={t.triggerLabel}
         className={cn(
-          'fixed bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2.5 rounded-full px-4 py-3 text-white shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
+          'fixed bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-white shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#2541E5] focus:ring-offset-2',
           isOpen
             ? 'bg-slate-800 hover:bg-slate-900'
-            : 'bg-gradient-to-r from-primary to-indigo-600 hover:shadow-primary/30'
+            : 'bg-gradient-to-r from-[#2541E5] to-[#4F46E5] shadow-indigo-500/30'
         )}
       >
-        <div className="relative flex items-center justify-center">
-          {isOpen ? <X className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
+        <div className="relative flex items-center justify-center bg-white/15 p-1.5 rounded-xl">
+          {isOpen ? <X className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+        </div>
+        <div className="text-left leading-tight hidden sm:block">
+          <p className="text-xs font-bold tracking-tight">
+            {isOpen ? t.close : t.triggerLabel}
+          </p>
           {!isOpen && (
-            <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-indigo-600" />
+            <p className="text-[10px] font-semibold text-indigo-100 flex items-center gap-1 mt-0.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 inline-block" />
+              {t.online}
+            </p>
           )}
         </div>
-        <span className="text-xs font-bold tracking-tight hidden sm:inline">
-          {isOpen ? t.close : t.triggerLabel}
-        </span>
       </button>
     </>
   );

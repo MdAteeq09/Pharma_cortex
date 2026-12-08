@@ -2,8 +2,8 @@ import { MedicineFinder } from '@/components/MedicineFinder';
 
 export default function ChatPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50/30">
-      <div className="flex-1 p-4 lg:p-8">
+    <div className="min-h-[calc(100vh-64px)] bg-[#f8fafc]">
+      <div className="max-w-[1440px] mx-auto px-4 lg:px-6 py-6">
         <MedicineFinder />
       </div>
     </div>

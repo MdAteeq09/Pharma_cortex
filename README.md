@@ -50,9 +50,10 @@ git remote add origin https://github.com/MdAteeq09/Pharma_cortex.git
 ```
 
 ### Step 4: Push to Main
+If you receive a "rejected" error (usually because the remote repo has an initial README), use the force flag to overwrite the remote with your local code:
 ```bash
 git branch -M main
-git push -u origin main
+git push -f origin main
 ```
 
-*Note: If you have already pushed to a different branch, you may need to use `git push -f origin main` to overwrite it (use with caution).*
+*Note: Use `git push -f` only when setting up a new repository or when you are sure you want to overwrite the remote history.*

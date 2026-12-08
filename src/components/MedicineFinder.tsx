@@ -9,6 +9,15 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { useFirebase } from '@/firebase/provider';
+import {
+  i18n,
+  getLocale,
+  translateCategory,
+  translateOrderStatus,
+  translatePrescriptionFilter,
+  translateSortOption,
+  translateStockFilter,
+} from '@/lib/i18n';
 import { getInventory, getPatientInfo, getUserHistory, createManualOrderAction } from '@/app/actions/pharmacy';
 import { Medicine, Order } from '@/app/lib/db';
 import { useToast } from '@/hooks/use-toast';
@@ -65,6 +74,8 @@ function MedicineImage({ src, alt, medicineId }: { src?: string; alt: string; me
 export function MedicineFinder() {
   const { user, name: userName, language } = useFirebase();
   const { toast } = useToast();
+  const t = i18n[language].medicineFinder;
+  const locale = getLocale(language);
   
   const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [patientInfo, setPatientInfo] = useState<any>(null);
@@ -129,7 +140,7 @@ export function MedicineFinder() {
 
   const addToCart = (medicine: Medicine) => {
     if (medicine.stock_qty <= 0) {
-      toast({ variant: 'destructive', title: 'Out of Stock', description: `${medicine.name} is currently unavailable.` });
+      toast({ variant: 'destructive', title: t.toasts.outOfStockTitle, description: `${medicine.name} ${t.toasts.unavailableSuffix}` });
       return;
     }
     setCart(prev => {
@@ -139,7 +150,7 @@ export function MedicineFinder() {
       }
       return [...prev, { medicine, qty: 1 }];
     });
-    toast({ title: 'Added to Cart', description: `${medicine.name} has been added.` });
+    toast({ title: t.toasts.addedTitle, description: `${medicine.name} ${t.toasts.addedSuffix}` });
   };
 
   const updateCartQty = (id: string, delta: number) => {
@@ -172,12 +183,12 @@ export function MedicineFinder() {
       }
       setCart([]);
       setIsCheckoutOpen(false);
-      toast({ title: 'Order Successful', description: 'Your medications are being prepared.' });
+      toast({ title: t.toasts.orderSuccessTitle, description: t.toasts.orderSuccessDesc });
       
       const meds = await getInventory();
       setMedicines(meds);
     } catch (err: any) {
-      toast({ variant: 'destructive', title: 'Checkout Failed', description: err.message });
+      toast({ variant: 'destructive', title: t.toasts.checkoutFailedTitle, description: err.message });
     } finally {
       setIsLoading(false);
     }
@@ -188,7 +199,7 @@ export function MedicineFinder() {
       <Card className="hidden lg:flex lg:col-span-3 border-none shadow-sm bg-white flex-col max-h-[calc(100vh-140px)]">
         <CardHeader className="bg-slate-50/50 border-b">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
-            <User className="h-5 w-5 text-primary" /> Patient Context
+            <User className="h-5 w-5 text-primary" /> {t.patientContext}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 space-y-6 overflow-y-auto scrollbar-none">
@@ -197,13 +208,13 @@ export function MedicineFinder() {
               <div className="space-y-1">
                 <p className="text-sm font-bold text-slate-800">{patientInfo.name}</p>
                 <p className="text-xs text-slate-500 font-mono uppercase tracking-tighter">
-                  ID: {patientInfo.member_id} • Age: {patientInfo.age}
+                  {t.idLabel}: {patientInfo.member_id} • {t.ageLabel}: {patientInfo.age}
                 </p>
               </div>
               <Separator />
               <div className="space-y-3">
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                  <ClipboardList className="h-3 w-3" /> Medical History
+                  <ClipboardList className="h-3 w-3" /> {t.medicalHistory}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {patientInfo.history?.map((h: string, i: number) => (
@@ -212,14 +223,14 @@ export function MedicineFinder() {
                     </Badge>
                   ))}
                   {(!patientInfo.history || patientInfo.history.length === 0) && (
-                    <p className="text-xs text-slate-400 italic">No clinical history on file</p>
+                    <p className="text-xs text-slate-400 italic">{t.noHistory}</p>
                   )}
                 </div>
               </div>
               <Separator />
               <div className="space-y-4">
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                  <Package className="h-3 w-3" /> Recent Orders
+                  <Package className="h-3 w-3" /> {t.recentOrders}
                 </p>
                 <div className="space-y-3">
                   {patientHistory.map((order) => {
@@ -229,19 +240,19 @@ export function MedicineFinder() {
                         <div className="relative h-10 w-10 bg-white rounded-lg border shadow-sm overflow-hidden shrink-0">
                           <MedicineImage 
                             src={med?.imageUrl} 
-                            alt={med?.name || 'Medication'}
+                            alt={med?.name || t.medicationFallback}
                             medicineId={order.medicine_id}
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold text-slate-700 truncate">{med?.name || 'Medication'}</p>
-                          <p className="text-[10px] text-slate-400 truncate capitalize">{order.status} • {new Date(order.date).toLocaleDateString()}</p>
+                          <p className="text-xs font-bold text-slate-700 truncate">{med?.name || t.medicationFallback}</p>
+                          <p className="text-[10px] text-slate-400 truncate capitalize">{translateOrderStatus(order.status, language)} • {new Date(order.date).toLocaleDateString(locale)}</p>
                         </div>
                       </div>
                     );
                   })}
                   <Button variant="outline" className="w-full text-xs font-bold h-8" asChild>
-                    <a href="/orders">View All Orders</a>
+                    <a href="/orders">{t.viewAllOrders}</a>
                   </Button>
                 </div>
               </div>
@@ -262,8 +273,8 @@ export function MedicineFinder() {
               <Package className="h-10 w-10 text-white" />
             </div>
             <div>
-              <h2 className="text-3xl font-black tracking-tight">Find Medicines</h2>
-              <p className="text-white/80 font-medium">Search and order medicines from our pharmacy inventory</p>
+              <h2 className="text-3xl font-black tracking-tight">{t.heroTitle}</h2>
+              <p className="text-white/80 font-medium">{t.heroSubtitle}</p>
             </div>
           </div>
           <div className="mt-8 relative z-10 flex gap-2">
@@ -272,7 +283,7 @@ export function MedicineFinder() {
               <Input 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search medicines by name or category..." 
+                placeholder={t.searchPlaceholder}
                 className="w-full pl-12 h-14 bg-white text-slate-900 border-none rounded-2xl shadow-lg focus-visible:ring-white/20 text-lg"
               />
             </div>
@@ -284,7 +295,7 @@ export function MedicineFinder() {
 
         <div className="space-y-6 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
           <div className="space-y-2">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Medicine Categories</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t.categoriesLabel}</p>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map(cat => (
                 <Badge 
@@ -296,7 +307,7 @@ export function MedicineFinder() {
                   )}
                   onClick={() => setCategoryFilter(cat)}
                 >
-                  {cat}
+                  {translateCategory(cat, language)}
                 </Badge>
               ))}
             </div>
@@ -304,8 +315,8 @@ export function MedicineFinder() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-50">
             <div className="space-y-2">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Stock Status</p>
-              <div className="flex gap-2">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t.stockStatusLabel}</p>
+              <div className="flex flex-wrap gap-2">
                 {['All', 'In Stock', 'Low Stock', 'Out of Stock'].map(s => (
                   <Badge 
                     key={s} 
@@ -313,14 +324,14 @@ export function MedicineFinder() {
                     className="cursor-pointer px-3 py-1 font-bold text-[10px] rounded-lg"
                     onClick={() => setStockFilter(s)}
                   >
-                    {s}
+                    {translateStockFilter(s, language)}
                   </Badge>
                 ))}
               </div>
             </div>
             <div className="space-y-2">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Prescription</p>
-              <div className="flex gap-2">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t.prescriptionLabel}</p>
+              <div className="flex flex-wrap gap-2">
                 {['All', 'Required', 'Non-Prescription'].map(p => (
                   <Badge 
                     key={p} 
@@ -328,7 +339,7 @@ export function MedicineFinder() {
                     className="cursor-pointer px-3 py-1 font-bold text-[10px] rounded-lg"
                     onClick={() => setPrescriptionFilter(p)}
                   >
-                    {p}
+                    {translatePrescriptionFilter(p, language)}
                   </Badge>
                 ))}
               </div>
@@ -338,18 +349,18 @@ export function MedicineFinder() {
 
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold text-slate-500">
-            Showing <span className="text-primary">{filteredMedicines.length} medicines</span>
+            {t.showingPrefix} <span className="text-primary">{filteredMedicines.length} {t.medicinesCountSuffix}</span>
           </p>
           <div className="flex items-center gap-3">
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger className="w-[180px] h-9 text-xs font-bold rounded-xl bg-white">
-                <SelectValue placeholder="Sort by" />
+                <SelectValue placeholder={t.sortPlaceholder} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="name-asc">Name (A-Z)</SelectItem>
-                <SelectItem value="name-desc">Name (Z-A)</SelectItem>
-                <SelectItem value="price-low">Price (Low to High)</SelectItem>
-                <SelectItem value="price-high">Price (High to Low)</SelectItem>
+                <SelectItem value="name-asc">{translateSortOption('name-asc', language)}</SelectItem>
+                <SelectItem value="name-desc">{translateSortOption('name-desc', language)}</SelectItem>
+                <SelectItem value="price-low">{translateSortOption('price-low', language)}</SelectItem>
+                <SelectItem value="price-high">{translateSortOption('price-high', language)}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -359,13 +370,13 @@ export function MedicineFinder() {
           {isLoading ? (
             <div className="col-span-full flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-dashed">
               <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
-              <p className="font-bold text-slate-400 uppercase tracking-widest">Syncing Pharmacy Inventory...</p>
+              <p className="font-bold text-slate-400 uppercase tracking-widest">{t.syncingInventory}</p>
             </div>
           ) : filteredMedicines.length === 0 ? (
             <div className="col-span-full py-20 text-center bg-white rounded-3xl border border-dashed">
               <Package className="h-12 w-12 text-slate-200 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-slate-600">No medicines found</h3>
-              <p className="text-slate-400 mt-2">Try adjusting your filters or search query.</p>
+              <h3 className="text-xl font-bold text-slate-600">{t.noMedicinesTitle}</h3>
+              <p className="text-slate-400 mt-2">{t.noMedicinesSub}</p>
             </div>
           ) : (
             filteredMedicines.map((med) => (
@@ -378,7 +389,7 @@ export function MedicineFinder() {
                       med.stock_qty < med.reorder_threshold ? "bg-orange-500 text-white" : 
                       "bg-emerald-500 text-white"
                     )}>
-                      {med.stock_qty <= 0 ? 'Out of Stock' : med.stock_qty < med.reorder_threshold ? `Low Stock: ${med.stock_qty}` : `In Stock: ${med.stock_qty}`}
+                      {med.stock_qty <= 0 ? t.outOfStock : med.stock_qty < med.reorder_threshold ? `${t.lowStockPrefix}: ${med.stock_qty}` : `${t.inStockPrefix}: ${med.stock_qty}`}
                     </Badge>
                   </div>
 
@@ -388,7 +399,7 @@ export function MedicineFinder() {
                 <CardContent className="p-6 flex-1 space-y-4">
                   <div className="space-y-1">
                     <h3 className="font-black text-xl text-slate-800 leading-tight truncate">{med.name}</h3>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{med.category}</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{translateCategory(med.category, language)}</p>
                   </div>
 
                   <div className="flex items-center justify-between">
@@ -397,14 +408,14 @@ export function MedicineFinder() {
                       "font-bold text-[9px] uppercase tracking-wider border-2",
                       med.prescription_required ? "text-red-600 border-red-100 bg-red-50" : "text-emerald-600 border-emerald-100 bg-emerald-50"
                     )}>
-                      {med.prescription_required ? 'Rx Required' : 'OTC'}
+                      {med.prescription_required ? t.rxRequired : t.otc}
                     </Badge>
                   </div>
                 </CardContent>
 
                 <CardFooter className="p-6 pt-0 gap-2">
-                  <Button variant="outline" className="flex-1 text-xs font-bold rounded-xl h-10 border-2" onClick={() => setSelectedMed(med)}>Details</Button>
-                  <Button className="flex-1 text-xs font-bold rounded-xl h-10 bg-indigo-600 hover:bg-indigo-700 shadow-md" onClick={() => addToCart(med)}>Add to Cart</Button>
+                  <Button variant="outline" className="flex-1 text-xs font-bold rounded-xl h-10 border-2" onClick={() => setSelectedMed(med)}>{t.detailsBtn}</Button>
+                  <Button className="flex-1 text-xs font-bold rounded-xl h-10 bg-indigo-600 hover:bg-indigo-700 shadow-md" onClick={() => addToCart(med)}>{t.addToCartBtn}</Button>
                 </CardFooter>
               </Card>
             ))
@@ -416,7 +427,7 @@ export function MedicineFinder() {
         <CardHeader className="bg-slate-50/50 border-b">
           <CardTitle className="text-lg font-bold flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShoppingCart className="h-5 w-5 text-primary" /> Your Order
+              <ShoppingCart className="h-5 w-5 text-primary" /> {t.yourOrder}
             </div>
             <Badge className="bg-primary text-white border-none h-6 w-6 rounded-full flex items-center justify-center p-0">{cart.length}</Badge>
           </CardTitle>
@@ -429,8 +440,8 @@ export function MedicineFinder() {
                   <ShoppingCart className="h-12 w-12 text-slate-200" />
                 </div>
                 <div>
-                  <h4 className="font-black text-slate-800">No items added</h4>
-                  <p className="text-xs text-slate-400">Search and add medications</p>
+                  <h4 className="font-black text-slate-800">{t.noItemsAdded}</h4>
+                  <p className="text-xs text-slate-400">{t.searchAndAdd}</p>
                 </div>
               </div>
             ) : (
@@ -462,16 +473,16 @@ export function MedicineFinder() {
           <div className="p-6 bg-slate-50 border-t space-y-4">
             <div className="space-y-2">
               <div className="flex justify-between text-xs text-slate-500 font-bold">
-                <span>Subtotal</span>
+                <span>{t.subtotal}</span>
                 <span>₹{cartTotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-xs text-slate-500 font-bold">
-                <span>GST (18%)</span>
+                <span>{t.gst}</span>
                 <span>₹{(cartTotal * 0.18).toFixed(2)}</span>
               </div>
               <Separator className="bg-slate-200" />
               <div className="flex justify-between text-lg font-black text-slate-900">
-                <span>Total Amount</span>
+                <span>{t.totalAmount}</span>
                 <span>₹{(cartTotal * 1.18).toFixed(2)}</span>
               </div>
             </div>
@@ -481,7 +492,7 @@ export function MedicineFinder() {
               onClick={handleCheckout}
             >
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-              Complete Order <ArrowRight className="h-4 w-4" />
+              {t.completeOrder} <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
         </CardContent>
@@ -494,7 +505,7 @@ export function MedicineFinder() {
               <div className="relative aspect-square bg-slate-50 p-10">
                 <MedicineImage src={selectedMed.imageUrl} alt={selectedMed.name} medicineId={selectedMed.id} />
                 <Badge className="absolute top-6 left-6 bg-primary text-white border-none font-bold uppercase text-[9px]">
-                  {selectedMed.category}
+                  {translateCategory(selectedMed.category, language)}
                 </Badge>
               </div>
               <div className="p-8 space-y-6">
@@ -508,12 +519,12 @@ export function MedicineFinder() {
                   
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-slate-50 p-3 rounded-2xl border">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Unit Price</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{t.unitPrice}</p>
                       <p className="text-lg font-black text-slate-900">₹{selectedMed.unit_price.toFixed(2)}</p>
                     </div>
                     <div className="bg-slate-50 p-3 rounded-2xl border">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Stock</p>
-                      <p className="text-lg font-black text-slate-900">{selectedMed.stock_qty} Units</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{t.stockLabel}</p>
+                      <p className="text-lg font-black text-slate-900">{selectedMed.stock_qty} {t.unitsLabel}</p>
                     </div>
                   </div>
 
@@ -521,12 +532,12 @@ export function MedicineFinder() {
                     "w-full justify-center py-2 font-black text-[10px] uppercase tracking-widest border-2",
                     selectedMed.prescription_required ? "text-red-600 border-red-100 bg-red-50" : "text-emerald-600 border-emerald-100 bg-emerald-50"
                   )}>
-                    {selectedMed.prescription_required ? 'Clinical Verification Required' : 'OTC Approved'}
+                    {selectedMed.prescription_required ? t.clinicalVerificationReq : t.otcApproved}
                   </Badge>
                 </div>
 
                 <DialogFooter className="sm:justify-start gap-2 pt-4">
-                  <Button className="flex-1 bg-primary text-white font-black rounded-2xl h-12 shadow-lg shadow-primary/20" onClick={() => { addToCart(selectedMed); setSelectedMed(null); }}>Add to Cart</Button>
+                  <Button className="flex-1 bg-primary text-white font-black rounded-2xl h-12 shadow-lg shadow-primary/20" onClick={() => { addToCart(selectedMed); setSelectedMed(null); }}>{t.addToCartBtn}</Button>
                 </DialogFooter>
               </div>
             </div>
@@ -540,25 +551,25 @@ export function MedicineFinder() {
             <div className="mx-auto bg-red-50 p-3 rounded-2xl w-fit">
               <ShieldCheck className="h-8 w-8 text-red-600" />
             </div>
-            <DialogTitle className="text-2xl font-black text-slate-800">Verification Required</DialogTitle>
+            <DialogTitle className="text-2xl font-black text-slate-800">{t.verificationRequiredTitle}</DialogTitle>
             <DialogDescription className="font-medium text-slate-500">
-              One or more items in your cart require a clinical prescription for fulfillment.
+              {t.verificationRequiredDesc}
             </DialogDescription>
           </DialogHeader>
           <div className="py-6 border-2 border-dashed rounded-3xl flex flex-col items-center justify-center gap-4 bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer">
             <Pill className="h-10 w-10 text-slate-300" />
             <div className="text-center">
-              <p className="text-sm font-bold text-slate-700">Upload Prescription Photo</p>
-              <p className="text-[10px] text-slate-400 uppercase font-bold mt-1">JPEG, PNG or PDF supported</p>
+              <p className="text-sm font-bold text-slate-700">{t.uploadPrescription}</p>
+              <p className="text-[10px] text-slate-400 uppercase font-bold mt-1">{t.supportedFormats}</p>
             </div>
           </div>
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <Button variant="outline" className="flex-1 rounded-2xl font-bold h-11" onClick={() => setIsPrescriptionModalOpen(false)}>Cancel</Button>
+            <Button variant="outline" className="flex-1 rounded-2xl font-bold h-11" onClick={() => setIsPrescriptionModalOpen(false)}>{t.cancel}</Button>
             <Button className="flex-1 bg-primary rounded-2xl font-black h-11" onClick={() => {
                setIsPrescriptionModalOpen(false);
-               toast({ title: 'Prescription Verified', description: 'Clinical authorization established.' });
+               toast({ title: t.toasts.rxVerifiedTitle, description: t.toasts.rxVerifiedDesc });
                handleCheckout();
-            }}>Establish Authorization</Button>
+            }}>{t.establishAuth}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

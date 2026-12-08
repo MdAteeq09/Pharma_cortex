@@ -11,49 +11,7 @@ import { useFirebase } from '@/firebase/provider';
 import { RefillAlert } from '@/app/lib/db';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-
-const translations = {
-  EN: {
-    title: 'My Medication Cycle',
-    adminTitle: 'Global Refill Surveillance',
-    subtitle: 'AI-powered tracking of your supply. We\'ll notify you when it\'s time for a refill.',
-    adminSubtitle: 'Predictive analysis of all active patient medication exhaustion dates.',
-    noRefills: 'No Pending Refills',
-    noRefillsSub: 'Your supply levels are currently optimal based on clinical consumption.',
-    dueIn: 'Due in',
-    days: 'd',
-    exhaustion: 'Exhaustion',
-    consumption: 'Consumption',
-    unitDay: '1 Unit/Day',
-    notify: 'Notify Patient',
-    reminder: 'Set Reminder',
-    notifiedTitle: 'Notification Sent',
-    notifiedSub: 'Alert has been sent to patient.',
-    reminderSub: 'Alert has been added to your reminders.',
-    loading: 'Analyzing medication cycles...',
-    currentPrescription: 'Current Prescription'
-  },
-  MR: {
-    title: 'माझे औषध चक्र',
-    adminTitle: 'ग्लोबल रिफिल पर्यवेक्षण',
-    subtitle: 'तुमच्या औषध साठ्याचा एआय-आधारित मागोवा. रिफिलची वेळ झाल्यावर आम्ही तुम्हाला सूचित करू.',
-    adminSubtitle: 'सर्व सक्रिय रुग्णांच्या औषध संपण्याच्या तारखांचे भविष्यसूचक विश्लेषण.',
-    noRefills: 'कोणतेही प्रलंबित रिफिल्स नाहीत',
-    noRefillsSub: 'तुमची औषध पातळी सध्या क्लिनिकल वापराच्या आधारावर इष्टतम आहे.',
-    dueIn: 'बाकी आहे',
-    days: 'दिवस',
-    exhaustion: 'संपण्याची तारीख',
-    consumption: 'वापर',
-    unitDay: '१ युनिट/दिवस',
-    notify: 'रुग्णाला कळवा',
-    reminder: 'स्मरणपत्र सेट करा',
-    notifiedTitle: 'सूचना पाठवली',
-    notifiedSub: 'रुग्णाला सूचना पाठवली गेली आहे.',
-    reminderSub: 'तुमच्या स्मरणपत्रांमध्ये सूचना जोडली गेली आहे.',
-    loading: 'औषध चक्राचे विश्लेषण करत आहे...',
-    currentPrescription: 'वर्तमान प्रिस्क्रिप्शन'
-  }
-};
+import { i18n, getLocale } from '@/lib/i18n';
 
 export default function RefillsPage() {
   const { user, role, language } = useFirebase();
@@ -61,8 +19,8 @@ export default function RefillsPage() {
   const [alerts, setAlerts] = useState<RefillAlert[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const lang = (language as 'EN' | 'MR') || 'EN';
-  const t = translations[lang];
+  const t = i18n[language].refills;
+  const locale = getLocale(language);
 
   useEffect(() => {
     const fetchAlerts = async () => {
@@ -152,7 +110,7 @@ export default function RefillsPage() {
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
                       <Calendar className="h-3 w-3" /> {t.exhaustion}
                     </p>
-                    <p className="text-sm font-bold">{new Date(alert.exhaustion_date).toLocaleDateString(lang === 'MR' ? 'mr-IN' : 'en-US', { dateStyle: 'medium' })}</p>
+                    <p className="text-sm font-bold">{new Date(alert.exhaustion_date).toLocaleDateString(locale, { dateStyle: 'medium' })}</p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">

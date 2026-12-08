@@ -8,7 +8,7 @@
  * - PredictiveRefillInquiryOutput - The return type for the refill inquiry.
  */
 
-import { ai, googleAIPlugin } from '@/ai/genkit';
+import { ai, geminiFlashModel } from '@/ai/genkit';
 import { z } from 'genkit';
 import { db } from '@/app/lib/db';
 
@@ -20,6 +20,7 @@ const PredictiveRefillInquiryInputSchema = z.object({
   medicineName: z.string().optional().describe('The name of the medicine for which to check refill status.'),
   medicineId: z.string().optional().describe('The ID of the medicine for which to check refill status.'),
   preferred_language: z.string().optional().describe('The preferred language for the response.'),
+  user_message: z.string().optional().describe('Original user message for language/tone matching.'),
 });
 
 export type PredictiveRefillInquiryInput = z.infer<typeof PredictiveRefillInquiryInputSchema>;
@@ -29,6 +30,12 @@ const PredictiveRefillInquiryOutputSchema = z
   .describe('A natural language response regarding the patient\'s refill status.');
 
 export type PredictiveRefillInquiryOutput = z.infer<typeof PredictiveRefillInquiryOutputSchema>;
+
+const RefillInquiryPromptOutputSchema = z.object({
+  response: z
+    .string()
+    .describe('A clear, empathetic natural language response regarding the patient refill status.'),
+});
 
 const CalculateRefillOutputSchema = z.array(
   z.object({
@@ -62,8 +69,12 @@ const calculateRefillTool = ai.defineTool(
     const results = db.calculateRefills(input.patient_id);
     
     let filtered = results;
-    if (input.medicine_name) {
-      filtered = results.filter(r => r.medicine_name.toLowerCase().includes(input.medicine_name!.toLowerCase()));
+    if (input.medicine_name && input.medicine_name.trim().length > 0) {
+      const target = input.medicine_name.trim().toLowerCase();
+      const matched = results.filter(r => r.medicine_name.toLowerCase().includes(target));
+      if (matched.length > 0) {
+        filtered = matched;
+      }
     }
 
     return filtered.map(f => ({
@@ -80,27 +91,27 @@ const calculateRefillTool = ai.defineTool(
  */
 const refillInquiryPrompt = ai.definePrompt({
   name: 'refillInquiryPrompt',
-  model: googleAIPlugin.model('gemini-1.5-flash'),
+  model: geminiFlashModel,
   input: {schema: PredictiveRefillInquiryInputSchema},
-  output: {schema: PredictiveRefillInquiryOutputSchema},
+  output: {schema: RefillInquiryPromptOutputSchema},
   tools: [calculateRefillTool],
-  system: `You are an AI Pharmacist. Your primary goal is to assist patients with refill inquiries.
+  system: `You are PharmaCortex AI, an AI Pharmacy Assistant helping patients check their medication refill schedule.
 
 PROACTIVE REFILL FORMULA:
 1. Days Covered = Quantity Purchased / Daily Dosage.
 2. Exhaustion Date = Purchase Date + Days Covered.
 3. Alert Trigger = Exhaustion Date - 2 Days.
 
-To do this, you MUST use the 'calculateRefill' tool.
-When the user asks about refills, call the tool.
+Always call the 'calculateRefill' tool using the patientId.
+If the tool returns an empty list, politely let the patient know they currently have no recorded orders or refill alerts on file, and guide them to Medicine Finder (/chat) or Order History (/orders).
+If results are found, summarize them clearly and empathetically with human-readable dates.
+If an alert is triggered (daysLeft <= 2), highlight it and suggest reordering via Medicine Finder (/chat) or checking Proactive Refills (/refills).
 
-Summarize the results clearly and empathetically.
-Format exhaustion dates in a human-readable format (e.g., "January 1, 2024").
-If an alert is triggered (daysLeft <= 2), emphasize this and suggest ordering soon.
-
-Respond in the user's preferred language if provided.`,
+LANGUAGE RULE:
+Match the user's message language naturally (English, Hinglish, or Marathi). If unclear, follow Preferred Language (EN -> English, MR -> Marathi).`,
   prompt: `Patient ID: {{{patientId}}}
 {{#if medicineName}}Medicine Name: {{{medicineName}}}{{/if}}
+{{#if user_message}}User Message: {{{user_message}}}{{/if}}
 {{#if preferred_language}}Preferred Language: {{{preferred_language}}}{{/if}}
 `,
 });
@@ -113,7 +124,7 @@ const aiPoweredPredictiveRefillInquiryFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await refillInquiryPrompt(input);
-    return output || "I'm sorry, I couldn't process your refill inquiry at this moment.";
+    return output?.response || "I'm sorry, I couldn't process your refill inquiry at this moment.";
   }
 );
 

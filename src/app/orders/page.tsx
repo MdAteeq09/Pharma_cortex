@@ -20,81 +20,9 @@ import { Medicine, Order } from '@/app/lib/db';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
+import { i18n, getLocale } from '@/lib/i18n';
 
-const translations = {
-  EN: {
-    title: 'My Order History',
-    adminTitle: 'Global Order Registry',
-    subtitle: 'Track your medication orders and view delivery status in real-time.',
-    adminSubtitle: 'Complete audit log and tracing for all clinical transactions.',
-    searchPlaceholder: 'Search Order ID or medicine...',
-    noOrders: 'No orders found',
-    noOrdersSub: 'Your orders will appear here once placed.',
-    orderId: 'Order ID',
-    placedOn: 'Placed On',
-    currentStatus: 'Current Status',
-    qty: 'Quantity',
-    total: 'Total Price',
-    units: 'Units',
-    auditTrace: 'Audit Trace',
-    downloadInvoice: 'Download Invoice',
-    generating: 'Generating Invoice',
-    preparing: 'Preparing clinical record for Order',
-    downloadStarted: 'Download Started',
-    successMsg: 'The PDF invoice has been generated successfully.',
-    loading: 'Loading your order history...',
-    status: {
-      pending: 'Received',
-      processing: 'Processing',
-      shipped: 'In Transit',
-      delivered: 'Delivered',
-      cancelled: 'Cancelled'
-    },
-    progress: {
-      ordered: 'Ordered',
-      processing: 'Processing',
-      shipped: 'Shipped',
-      delivered: 'Delivered'
-    }
-  },
-  MR: {
-    title: 'माझा ऑर्डर इतिहास',
-    adminTitle: 'ग्लोबल ऑर्डर रजिस्ट्री',
-    subtitle: 'तुमच्या औषधांच्या ऑर्डरचा मागोवा घ्या आणि रिअल-टाइममध्ये वितरण स्थिती पहा.',
-    adminSubtitle: 'सर्व क्लिनिकल व्यवहारांसाठी संपूर्ण ऑडिट लॉग आणि ट्रेसिंग.',
-    searchPlaceholder: 'ऑर्डर आयडी किंवा औषध शोधा...',
-    noOrders: 'कोणत्याही ऑर्डर्स आढळल्या नाहीत',
-    noOrdersSub: 'ऑर्डर दिल्यानंतर त्या येथे दिसतील.',
-    orderId: 'ऑर्डर आयडी',
-    placedOn: 'दिनांक',
-    currentStatus: 'वर्तमान स्थिती',
-    qty: 'प्रमाण',
-    total: 'एकूण किंमत',
-    units: 'युनिट्स',
-    auditTrace: 'ऑडिट ट्रेस',
-    downloadInvoice: 'बीजक डाउनलोड करा',
-    generating: 'बीजक तयार करत आहे',
-    preparing: 'ऑर्डरसाठी क्लिनिकल रेकॉर्ड तयार करत आहे',
-    downloadStarted: 'डाउनलोड सुरू झाले',
-    successMsg: 'पीडीएफ बीजक यशस्वीरित्या तयार केले गेले आहे.',
-    loading: 'तुमचा ऑर्डर इतिहास लोड करत आहे...',
-    status: {
-      pending: 'प्राप्त झाले',
-      processing: 'प्रक्रिया सुरू',
-      shipped: 'वाटेत आहे',
-      delivered: 'पोहोचवले',
-      cancelled: 'रद्द केले'
-    },
-    progress: {
-      ordered: 'ऑर्डर दिली',
-      processing: 'प्रक्रिया',
-      shipped: 'पाठवले',
-      delivered: 'पोहोचले'
-    }
-  }
-};
-
-const statusConfig: Record<string, { key: string, color: string, progress: number }> = {
+const statusConfig: Record<string, { key: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled', color: string, progress: number }> = {
   'pending': { key: 'pending', color: 'bg-slate-400', progress: 10 },
   'processing': { key: 'processing', color: 'bg-blue-500', progress: 40 },
   'shipped': { key: 'shipped', color: 'bg-orange-500', progress: 75 },
@@ -110,8 +38,8 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const lang = (language as 'EN' | 'MR') || 'EN';
-  const t = translations[lang];
+  const t = i18n[language].orders;
+  const locale = getLocale(language);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -208,7 +136,7 @@ export default function OrdersPage() {
           filteredOrders.map((order) => {
             const med = medicines.find(m => m.id === order.medicine_id);
             const config = statusConfig[order.status] || statusConfig.pending;
-            const statusLabel = (t.status as any)[config.key];
+            const statusLabel = t.status[config.key];
             
             return (
               <Card key={order.id} className="overflow-hidden shadow-sm hover:shadow-md transition-shadow">
@@ -224,13 +152,13 @@ export default function OrdersPage() {
                           <span className="font-mono text-sm font-bold">{order.id}</span>
                         </div>
                         <h3 className="text-lg font-extrabold text-[#1E293B]">
-                          {med?.name || 'Unknown Medication'} <span className="text-sm font-medium text-muted-foreground">({med?.dosage})</span>
+                          {med?.name || t.unknownMedication} {med?.dosage ? <span className="text-sm font-medium text-muted-foreground">({med.dosage})</span> : null}
                         </h3>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{t.placedOn}</p>
-                      <p className="text-sm font-bold">{new Date(order.date).toLocaleDateString(lang === 'MR' ? 'mr-IN' : 'en-US', { dateStyle: 'long' })}</p>
+                      <p className="text-sm font-bold">{new Date(order.date).toLocaleDateString(locale, { dateStyle: 'long' })}</p>
                     </div>
                   </div>
                 </CardHeader>

@@ -11,6 +11,8 @@ export const googleAIPlugin = googleAI({
   apiKey: process.env.GOOGLE_GENAI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY
 });
 
+export const geminiFlashModel = googleAI.model('gemini-3-flash-preview');
+
 export const ai = genkit({
   plugins: [googleAIPlugin],
 });

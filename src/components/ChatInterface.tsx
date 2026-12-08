@@ -27,101 +27,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from '@/components/ui/label';
-
-const translations = {
-  EN: {
-    welcome: 'Hello! I am your PharmaCortex AI Pharmacist. How can I help you with your health today?',
-    patientContext: 'Patient Context',
-    medicalHistory: 'Medical History',
-    extractedChat: 'Extracted from Chat',
-    medicine: 'Medicine',
-    dosage: 'Dosage',
-    quantity: 'Quantity',
-    waiting: 'Waiting...',
-    thinking: 'Thinking...',
-    placeholder: 'Ask about refills or order medication...',
-    captureTitle: 'Capture Prescription',
-    capturePhoto: 'Capture Photo',
-    cancel: 'Cancel',
-    orderConfirmed: 'Order Confirmed',
-    arriving: 'Arriving',
-    total: 'Total',
-    inventoryUpdated: 'Inventory has been updated and your order is being prepared.',
-    reasoningChain: 'Reasoning Chain',
-    auditActive: 'Auditability Active',
-    traceId: 'Trace ID',
-    noHistory: 'No clinical history on file',
-    manualOrder: 'Manual Order',
-    selectMedicine: 'Select Medicine',
-    dailyDose: 'Daily Dose',
-    units: 'Units',
-    placeOrder: 'Place Order',
-    viewTrace: 'View Live Trace',
-    liveAudit: 'Live Audit Trace',
-    listening: 'Listening...',
-    micError: 'Microphone access denied or not supported.',
-    steps: {
-      history: 'Retrieving User History',
-      extraction: 'Initial Entity Extraction',
-      prescription: 'Prescription Verification',
-      inventory: 'Inventory Validation',
-      dispatch: 'Order Processing'
-    },
-    stepStatus: {
-      success: 'SUCCESS',
-      verified: 'Verified & Validated',
-      processing: 'Processing...',
-      awaiting: 'Awaiting Task',
-      failed: 'Failed'
-    }
-  },
-  MR: {
-    welcome: 'नमस्कार! मी तुमचा PharmaCortex AI फार्मासिस्ट आहे. मी तुम्हाला आज तुमच्या औषधांमध्ये कशी मदत करू शकतो?',
-    patientContext: 'रुग्ण संदर्भ',
-    medicalHistory: 'वैद्यकीय इतिहास',
-    extractedChat: 'चॅटमधून काढलेले',
-    medicine: 'औषध',
-    dosage: 'डोस',
-    quantity: 'प्रमाण',
-    waiting: 'प्रतीक्षा करत आहे...',
-    thinking: 'विचार करत आहे...',
-    placeholder: 'औषध ऑर्डर करा किंवा रिफिलबद्दल विचारा...',
-    captureTitle: 'प्रिस्क्रिप्शन कॅप्चर करा',
-    capturePhoto: 'फोटो काढा',
-    cancel: 'रद्द करा',
-    orderConfirmed: 'ऑर्डरची पुष्टी झाली',
-    arriving: 'पोहोचत आहे',
-    total: 'एकूण',
-    inventoryUpdated: 'इन्व्हेंटरी अपडेट केली गेली आहे आणि तुमची ऑर्डर तयार केली जात आहे.',
-    reasoningChain: 'तर्क साखळी',
-    auditActive: 'ऑडिटेबिलिटी सक्रिय',
-    traceId: 'ट्रेस आयडी',
-    noHistory: 'फाइलवर वैद्यकीय इतिहास नाही',
-    manualOrder: 'मॅन्युअल ऑर्डर',
-    selectMedicine: 'औषध निवडा',
-    dailyDose: 'दररोजचा डोस',
-    units: 'युनिट्स',
-    placeOrder: 'ऑर्डर द्या',
-    viewTrace: 'लाइव्ह ट्रेस पहा',
-    liveAudit: 'थेट ऑडिट ट्रेस',
-    listening: 'ऐकत आहे...',
-    micError: 'मायक्रोफोन प्रवेश नाकारला किंवा समर्थित नाही.',
-    steps: {
-      history: 'वापरकर्ता इतिहास मिळवत आहे',
-      extraction: 'प्रारंभिक घटक माहिती',
-      prescription: 'प्रिस्क्रिप्शन पडताळणी',
-      inventory: 'साठा पडताळणी',
-      dispatch: 'ऑर्डर प्रक्रिया'
-    },
-    stepStatus: {
-      success: 'यशस्वी',
-      verified: 'पडताळलेले आणि प्रमाणित',
-      processing: 'प्रक्रिया सुरू आहे...',
-      awaiting: 'कामाची प्रतीक्षा',
-      failed: 'यशस्वी झाले नाही'
-    }
-  }
-};
+import { i18n, getLocale } from '@/lib/i18n';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -153,7 +59,8 @@ type ReasoningStep = {
 
 function OrderCard({ details, orderId, lang }: { details: Message['orderDetails'], orderId: string, lang: 'EN' | 'MR' }) {
   if (!details) return null;
-  const t = translations[lang];
+  const t = i18n[lang].chatInterface;
+  const locale = getLocale(lang);
   return (
     <div className="mt-4 p-4 rounded-xl border-2 border-green-100 bg-green-50/30 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
       <div className="flex items-center justify-between">
@@ -172,14 +79,14 @@ function OrderCard({ details, orderId, lang }: { details: Message['orderDetails'
         </div>
         <div>
           <p className="text-[10px] text-slate-400 font-bold uppercase">{t.quantity}</p>
-          <p className="text-xs font-bold text-slate-700">{details.qty} Units</p>
+          <p className="text-xs font-bold text-slate-700">{details.qty} {t.units}</p>
         </div>
       </div>
 
       <div className="flex items-center justify-between text-xs pt-1">
         <div className="flex items-center gap-1.5 text-slate-500">
           <Truck className="h-3.5 w-3.5" />
-          <span>{t.arriving}: {new Date(details.deliveryDate).toLocaleDateString(lang === 'MR' ? 'mr-IN' : 'en-US')}</span>
+          <span>{t.arriving}: {new Date(details.deliveryDate).toLocaleDateString(locale)}</span>
         </div>
         <div className="font-extrabold text-slate-900">
           {t.total}: ${details.totalPrice.toFixed(2)}
@@ -212,8 +119,8 @@ export function ChatInterface() {
   const [orderQty, setOrderQty] = useState('1');
   const [dailyDose, setDailyDose] = useState('1 per day');
 
-  const lang = (language as 'EN' | 'MR') || 'EN';
-  const t = translations[lang];
+  const lang = language;
+  const t = i18n[lang].chatInterface;
 
   const INITIAL_STEPS: ReasoningStep[] = [
     { id: 'history', label: t.steps.history, status: 'pending' },
@@ -254,7 +161,7 @@ export function ChatInterface() {
         setPatientInfo(info);
       } else if (user) {
         setPatientInfo({ 
-          name: userName || user?.email?.split('@')[0] || 'Unknown Patient', 
+          name: userName || user?.email?.split('@')[0] || t.unknownPatient, 
           history: [t.noHistory], 
           age: userAge || 0, 
           member_id: user.uid.slice(-8).toUpperCase()
@@ -283,7 +190,7 @@ export function ChatInterface() {
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast({ variant: 'destructive', title: 'Error', description: t.micError });
+      toast({ variant: 'destructive', title: t.errorTitle, description: t.micError });
       return;
     }
 
@@ -296,7 +203,7 @@ export function ChatInterface() {
     recognition.onend = () => setIsListening(false);
     recognition.onerror = () => {
       setIsListening(false);
-      toast({ variant: 'destructive', title: 'Error', description: t.micError });
+      toast({ variant: 'destructive', title: t.errorTitle, description: t.micError });
     };
 
     recognition.onresult = (event: any) => {
@@ -318,8 +225,8 @@ export function ChatInterface() {
       console.error("Error accessing camera:", err);
       toast({
         variant: 'destructive',
-        title: 'Camera Error',
-        description: 'Could not access the camera.',
+        title: t.cameraErrorTitle,
+        description: t.cameraErrorDesc,
       });
       setIsCameraOpen(false);
     }
@@ -366,7 +273,7 @@ export function ChatInterface() {
       setIsManualOrderOpen(false);
       toast({ title: t.orderConfirmed, description: result.order_details.medicineName });
     } catch (err: any) {
-      toast({ variant: 'destructive', title: 'Order Failed', description: err.message });
+      toast({ variant: 'destructive', title: t.orderFailedTitle, description: err.message });
     } finally {
       setIsLoading(false);
     }
@@ -386,11 +293,11 @@ export function ChatInterface() {
       content: m.content
     }));
 
-    setMessages(prev => [...prev, { role: 'user', content: userMsg || (lang === 'EN' ? 'Prescription Image Sent' : 'प्रिस्क्रिप्शन प्रतिमा पाठवली'), timestamp, photoDataUri: photo || undefined }]);
+    setMessages(prev => [...prev, { role: 'user', content: userMsg || t.prescriptionSent, timestamp, photoDataUri: photo || undefined }]);
     setIsLoading(true);
     
     // Start animation logic
-    const steps = INITIAL_STEPS.map(s => ({ ...s, status: 'pending' as const }));
+    const steps: ReasoningStep[] = INITIAL_STEPS.map(s => ({ ...s, status: 'pending' }));
     setReasoningSteps(steps);
 
     const langNameMap: Record<string, string> = {
@@ -449,7 +356,7 @@ export function ChatInterface() {
     } catch (error: any) {
       console.error('Chat Error:', error);
       const errorMsg = error.message || 'Service offline';
-      toast({ variant: 'destructive', title: 'Error', description: errorMsg });
+      toast({ variant: 'destructive', title: t.errorTitle, description: errorMsg });
       
       setReasoningSteps(prev => prev.map(s => s.status === 'loading' ? { ...s, status: 'failed' } : s));
       
@@ -478,7 +385,7 @@ export function ChatInterface() {
             <>
               <div className="space-y-1">
                 <p className="text-sm font-bold text-slate-700">{patientInfo.name}</p>
-                <p className="text-xs text-slate-500">ID: {patientInfo.member_id} • Age: {patientInfo.age}</p>
+                <p className="text-xs text-slate-500">{t.idLabel}: {patientInfo.member_id} • {t.ageLabel}: {patientInfo.age}</p>
               </div>
               
               <Separator />
@@ -534,10 +441,10 @@ export function ChatInterface() {
         <Card className="flex flex-1 flex-col border-none shadow-lg overflow-hidden bg-white min-h-0">
           <div className="p-4 border-b bg-white flex items-center justify-between shrink-0">
             <div>
-              <h2 className="text-lg font-bold text-[#1E293B]">AI Pharmacist</h2>
+              <h2 className="text-lg font-bold text-[#1E293B]">{t.title}</h2>
               <div className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Live Healthcare Sync</p>
+                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">{t.liveSync}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -595,7 +502,7 @@ export function ChatInterface() {
                       <span>{msg.timestamp}</span>
                       {msg.traceUrl && (
                         <a href={msg.traceUrl} target="_blank" className="flex items-center gap-1 hover:text-primary transition-colors">
-                          <ExternalLink className="h-3 w-3" /> Langfuse Trace
+                          <ExternalLink className="h-3 w-3" /> {t.langfuseTrace}
                         </a>
                       )}
                     </div>
@@ -709,7 +616,7 @@ export function ChatInterface() {
                 <Input 
                   value={dailyDose} 
                   onChange={(e) => setDailyDose(e.target.value)}
-                  placeholder="e.g. 1 per day"
+                  placeholder={t.dailyDosePlaceholder}
                   className="h-9 text-xs bg-slate-50"
                 />
               </div>
@@ -753,7 +660,7 @@ export function ChatInterface() {
                   )}
                 </div>
                 <div className="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">
-                  {step.status === 'completed' ? t.stepStatus.verified : step.status === 'loading' ? t.stepStatus.processing : step.status === 'failed' ? 'Error detected' : t.stepStatus.awaiting}
+                  {step.status === 'completed' ? t.stepStatus.verified : step.status === 'loading' ? t.stepStatus.processing : step.status === 'failed' ? t.errorDetected : t.stepStatus.awaiting}
                 </div>
               </div>
             ))}
@@ -762,7 +669,7 @@ export function ChatInterface() {
           <div className="mt-8 p-4 bg-slate-50 rounded-xl border border-dashed text-center shrink-0">
             <Info className="h-4 w-4 mx-auto mb-2 text-slate-300" />
             <p className="text-[9px] font-extrabold text-slate-400 uppercase tracking-widest">{t.auditActive}</p>
-            <p className="text-[8px] text-slate-400 mt-1 font-mono">{t.traceId}: {displayTraceId || 'Initializing...'}</p>
+            <p className="text-[8px] text-slate-400 mt-1 font-mono">{t.traceId}: {displayTraceId || t.initializing}</p>
             {currentTraceUrl && (
               <Button 
                 variant="outline" 

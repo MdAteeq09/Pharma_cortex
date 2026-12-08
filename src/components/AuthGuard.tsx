@@ -2,14 +2,17 @@
 
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useUser } from '@/firebase/provider';
+import { useUser, useFirebase } from '@/firebase/provider';
 import { Loader2 } from 'lucide-react';
+import { i18n } from '@/lib/i18n';
 
 const PUBLIC_PATHS = ['/login', '/signup'];
 const ADMIN_PATHS = ['/inventory', '/admin']; // Removed /refills to allow patient access
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, role, isUserLoading } = useUser();
+  const { language } = useFirebase();
+  const t = i18n[language].authGuard;
   const router = useRouter();
   const pathname = usePathname();
 
@@ -55,7 +58,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50">
         <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
-        <p className="text-sm font-medium text-slate-500">Verifying Security Credentials...</p>
+        <p className="text-sm font-medium text-slate-500">{t.verifying}</p>
       </div>
     );
   }

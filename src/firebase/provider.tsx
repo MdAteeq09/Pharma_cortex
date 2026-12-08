@@ -1,10 +1,11 @@
 'use client';
 
-import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
+import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect, useCallback } from 'react';
 import { FirebaseApp } from 'firebase/app';
 import { Firestore, doc, onSnapshot as onFirestoreSnapshot } from 'firebase/firestore';
 import { Auth, User, onAuthStateChanged, signOut } from 'firebase/auth';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
+import { AppLanguage, LANGUAGE_STORAGE_KEY, normalizeLanguage } from '@/lib/i18n';
 
 interface FirebaseProviderProps {
   children: ReactNode;
@@ -35,7 +36,7 @@ export interface FirebaseContextState {
   role: string | null;
   name: string | null;
   age: number | null;
-  language: string;
+  language: AppLanguage;
   setLanguage: (lang: string) => void;
 }
 
@@ -50,7 +51,7 @@ export interface FirebaseServicesAndUser {
   role: string | null;
   name: string | null;
   age: number | null;
-  language: string;
+  language: AppLanguage;
   setLanguage: (lang: string) => void;
 }
 
@@ -85,7 +86,28 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
     age: null,
   });
 
-  const [language, setLanguage] = useState<string>('EN');
+  const [language, setLanguageState] = useState<AppLanguage>('EN');
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (stored === 'EN' || stored === 'MR') {
+        setLanguageState(stored);
+      }
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
+  }, []);
+
+  const setLanguage = useCallback((lang: string) => {
+    const normalized = normalizeLanguage(lang);
+    setLanguageState(normalized);
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, normalized);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, []);
 
   // Effect to subscribe to Firebase auth state and profile changes
   useEffect(() => {
@@ -170,7 +192,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       language,
       setLanguage,
     };
-  }, [firebaseApp, firestore, auth, userAuthState, language]);
+  }, [firebaseApp, firestore, auth, userAuthState, language, setLanguage]);
 
   return (
     <FirebaseContext.Provider value={contextValue}>

@@ -4,7 +4,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { useAuth } from '@/firebase/provider';
+import { useAuth, useFirebase } from '@/firebase/provider';
+import { i18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +15,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function LoginPage() {
   const auth = useAuth();
+  const { language } = useFirebase();
+  const t = i18n[language].login;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,7 +29,7 @@ export default function LoginPage() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (err: any) {
-      setError(err.message || 'Failed to sign in. Please check your credentials.');
+      setError(err.message || t.defaultError);
     } finally {
       setLoading(false);
     }
@@ -40,9 +43,9 @@ export default function LoginPage() {
             <Tablets className="h-8 w-8 text-white" />
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-2xl font-bold tracking-tight">Welcome Back</CardTitle>
+            <CardTitle className="text-2xl font-bold tracking-tight">{t.title}</CardTitle>
             <CardDescription className="text-slate-500 font-medium">
-              Access your PharmaCortex AI Dashboard
+              {t.subtitle}
             </CardDescription>
           </div>
         </CardHeader>
@@ -51,16 +54,16 @@ export default function LoginPage() {
             {error && (
               <Alert variant="destructive" className="bg-destructive/5">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Error</AlertTitle>
+                <AlertTitle>{t.errorTitle}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
             <div className="space-y-2">
-              <Label htmlFor="email">Work Email</Label>
+              <Label htmlFor="email">{t.emailLabel}</Label>
               <Input 
                 id="email" 
                 type="email" 
-                placeholder="doctor@pharmacortex.ai" 
+                placeholder={t.emailPlaceholder}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -69,8 +72,8 @@ export default function LoginPage() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Security Key</Label>
-                <Link href="#" className="text-xs text-primary hover:underline font-bold">Forgot?</Link>
+                <Label htmlFor="password">{t.passwordLabel}</Label>
+                <Link href="#" className="text-xs text-primary hover:underline font-bold">{t.forgot}</Link>
               </div>
               <Input 
                 id="password" 
@@ -83,14 +86,14 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full h-11 font-bold shadow-lg shadow-primary/20" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              Sign In to Dashboard
+              {t.submit}
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 text-center text-sm border-t pt-6 bg-slate-50/50 rounded-b-lg">
           <p className="text-slate-500 font-medium">
-            New to PharmaCortex?{' '}
-            <Link href="/signup" className="text-primary hover:underline font-bold">Create Patient Account</Link>
+            {t.newHere}{' '}
+            <Link href="/signup" className="text-primary hover:underline font-bold">{t.createAccount}</Link>
           </p>
         </CardFooter>
       </Card>

@@ -24,6 +24,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { BarChart3, PieChart as PieChartIcon } from 'lucide-react';
 import { Medicine } from '@/app/lib/db';
+import { useFirebase } from '@/firebase/provider';
+import { i18n, translateCategory } from '@/lib/i18n';
 
 interface InventoryAnalyticsProps {
   medicines: Medicine[];
@@ -31,6 +33,9 @@ interface InventoryAnalyticsProps {
 }
 
 export function InventoryAnalytics({ medicines, lowStockCount }: InventoryAnalyticsProps) {
+  const { language } = useFirebase();
+  const t = i18n[language].inventory.analytics;
+
   // Data Processing for Category Chart
   const categoryMap = medicines.reduce((acc, m) => {
     acc[m.category] = (acc[m.category] || 0) + m.stock_qty;
@@ -38,13 +43,16 @@ export function InventoryAnalytics({ medicines, lowStockCount }: InventoryAnalyt
   }, {} as Record<string, number>);
 
   const categoryChartData = Object.entries(categoryMap)
-    .map(([category, stock]) => ({ category, stock }))
+    .map(([category, stock]) => ({
+      category: translateCategory(category, language),
+      stock,
+    }))
     .sort((a, b) => b.stock - a.stock)
     .slice(0, 6);
 
   const categoryChartConfig = {
     stock: {
-      label: "Units in Stock",
+      label: t.unitsInStock,
       color: "hsl(var(--primary))",
     },
   } satisfies ChartConfig;
@@ -54,15 +62,15 @@ export function InventoryAnalytics({ medicines, lowStockCount }: InventoryAnalyt
   const outOfStockCount = medicines.filter(m => m.stock_qty <= 0).length;
   
   const statusChartData = [
-    { name: "Healthy", value: healthyCount, fill: "hsl(var(--primary))" },
-    { name: "Low Stock", value: lowStockCount, fill: "hsl(var(--destructive))" },
-    { name: "Out of Stock", value: "#94a3b8", fill: "#94a3b8" },
+    { name: t.healthy, value: healthyCount, fill: "hsl(var(--primary))" },
+    { name: t.lowStock, value: lowStockCount, fill: "hsl(var(--destructive))" },
+    { name: t.outOfStock, value: outOfStockCount, fill: "#94a3b8" },
   ];
 
   const statusChartConfig = {
-    Healthy: { label: "Healthy", color: "hsl(var(--primary))" },
-    LowStock: { label: "Low Stock", color: "hsl(var(--destructive))" },
-    OutOfStock: { label: "Out of Stock", color: "#94a3b8" },
+    [t.healthy]: { label: t.healthy, color: "hsl(var(--primary))" },
+    [t.lowStock]: { label: t.lowStock, color: "hsl(var(--destructive))" },
+    [t.outOfStock]: { label: t.outOfStock, color: "#94a3b8" },
   } satisfies ChartConfig;
 
   return (
@@ -70,9 +78,9 @@ export function InventoryAnalytics({ medicines, lowStockCount }: InventoryAnalyt
       <Card className="border-none shadow-lg">
         <CardHeader>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" /> Category Distribution
+            <BarChart3 className="h-5 w-5 text-primary" /> {t.categoryTitle}
           </CardTitle>
-          <CardDescription>Stock units available by top therapeutic categories.</CardDescription>
+          <CardDescription>{t.categoryDesc}</CardDescription>
         </CardHeader>
         <CardContent>
           <ChartContainer config={categoryChartConfig} className="h-[300px] w-full">
@@ -97,9 +105,9 @@ export function InventoryAnalytics({ medicines, lowStockCount }: InventoryAnalyt
       <Card className="border-none shadow-lg">
         <CardHeader>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
-            <PieChartIcon className="h-5 w-5 text-primary" /> Stock Health Overview
+            <PieChartIcon className="h-5 w-5 text-primary" /> {t.healthTitle}
           </CardTitle>
-          <CardDescription>Distribution of product availability status.</CardDescription>
+          <CardDescription>{t.healthDesc}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center">
           <ChartContainer config={statusChartConfig} className="h-[300px] w-full">

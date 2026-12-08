@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
 import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { useFirebase } from '@/firebase/provider';
+import { i18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +18,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 export default function SignupPage() {
   const auth = useAuth();
   const db = useFirestore();
+  const { language } = useFirebase();
+  const t = i18n[language].signup;
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,7 +51,7 @@ export default function SignupPage() {
       
       router.push('/chat');
     } catch (err: any) {
-      setError(err.message || 'Failed to create account.');
+      setError(err.message || t.defaultError);
     } finally {
       setLoading(false);
     }
@@ -61,9 +65,9 @@ export default function SignupPage() {
             <ShieldCheck className="h-8 w-8 text-white" />
           </div>
           <div className="space-y-2">
-            <CardTitle className="text-2xl font-bold tracking-tight">Patient Enrollment</CardTitle>
+            <CardTitle className="text-2xl font-bold tracking-tight">{t.title}</CardTitle>
             <CardDescription className="text-slate-500 font-medium">
-              Join the agentic healthcare revolution
+              {t.subtitle}
             </CardDescription>
           </div>
         </CardHeader>
@@ -72,17 +76,17 @@ export default function SignupPage() {
             {error && (
               <Alert variant="destructive" className="bg-destructive/5">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Error</AlertTitle>
+                <AlertTitle>{t.errorTitle}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
             
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Legal Name</Label>
+                <Label htmlFor="name">{t.nameLabel}</Label>
                 <Input 
                   id="name" 
-                  placeholder="Jane Smith" 
+                  placeholder={t.namePlaceholder}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -91,11 +95,11 @@ export default function SignupPage() {
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="age">Age</Label>
+                  <Label htmlFor="age">{t.ageLabel}</Label>
                   <Input 
                     id="age" 
                     type="number"
-                    placeholder="e.g. 25" 
+                    placeholder={t.agePlaceholder}
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
                     required
@@ -103,11 +107,11 @@ export default function SignupPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
+                  <Label htmlFor="email">{t.emailLabel}</Label>
                   <Input 
                     id="email" 
                     type="email" 
-                    placeholder="jane.smith@example.com" 
+                    placeholder={t.emailPlaceholder}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -116,11 +120,11 @@ export default function SignupPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Security Key</Label>
+                <Label htmlFor="password">{t.passwordLabel}</Label>
                 <Input 
                   id="password" 
                   type="password" 
-                  placeholder="Min. 8 characters"
+                  placeholder={t.passwordPlaceholder}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -131,14 +135,14 @@ export default function SignupPage() {
 
             <Button type="submit" className="w-full h-11 font-bold bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-100" disabled={loading}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              Complete Enrollment
+              {t.submit}
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 text-center text-sm border-t pt-6 bg-slate-50/50 rounded-b-lg">
           <p className="text-slate-500 font-medium">
-            Already enrolled?{' '}
-            <Link href="/login" className="text-primary hover:underline font-bold">Sign In</Link>
+            {t.alreadyEnrolled}{' '}
+            <Link href="/login" className="text-primary hover:underline font-bold">{t.signIn}</Link>
           </p>
         </CardFooter>
       </Card>

@@ -6,6 +6,7 @@ import { Search, Package, Bell, History, Tablets, LogOut, ShieldAlert, Languages
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useFirebase, useLogout } from '@/firebase/provider';
+import { i18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -16,66 +17,38 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-const translations = {
-  EN: {
-    brand: 'PharmaCortex',
-    adminSubtitle: 'Supervising Clinical Interface',
-    patientSubtitle: 'Patient Care Portal',
-    nav: {
-      chat: 'Find Medicines',
-      inventory: 'Inventory',
-      refills: 'Refills',
-      orders: 'Order History',
-    },
-    account: {
-      security: 'Account Security',
-      loggedInAs: 'Logged in as',
-      logout: 'Logout Session',
-      admin: 'Administrator',
-      patient: 'Patient',
-    },
-    langLabel: 'English',
-    langToggle: 'मराठी (Marathi)'
-  },
-  MR: {
-    brand: 'PharmaCortex',
-    adminSubtitle: 'क्लिनिकल इंटरफेस पर्यवेक्षण',
-    patientSubtitle: 'रुग्ण सेवा पोर्टल',
-    nav: {
-      chat: 'औषधे शोधा',
-      inventory: 'साठा (Inventory)',
-      refills: 'रिफिल्स',
-      orders: 'ऑर्डर्स',
-    },
-    account: {
-      security: 'खाते सुरक्षा',
-      loggedInAs: 'म्हणून लॉग इन केले',
-      logout: 'सत्रातून बाहेर पडा',
-      admin: 'प्रशासक',
-      patient: 'रुग्ण',
-    },
-    langLabel: 'मराठी',
-    langToggle: 'English'
-  }
-};
-
 export function Navbar() {
   const pathname = usePathname();
   const { user, role, name, language, setLanguage } = useFirebase();
   const logout = useLogout();
 
-  const t = translations[language as keyof typeof translations] || translations.EN;
+  const t = i18n[language].navbar;
+
+  const handleLanguageToggle = () => {
+    setLanguage(language === 'EN' ? 'MR' : 'EN');
+  };
 
   const isAuthPage = pathname === '/login' || pathname === '/signup';
   if (isAuthPage) {
     return (
-      <header className="border-b px-8 py-4 flex items-center justify-center bg-white">
+      <header className="border-b px-4 sm:px-8 py-4 flex items-center justify-between bg-white">
+        <div className="w-20 hidden sm:block" />
         <div className="flex items-center gap-3">
           <div className="bg-[#4D67F6] p-2 rounded-lg text-white shadow-lg">
             <Tablets className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-[#1E293B]">PharmaCortex</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[#1E293B]">{t.brand}</h1>
         </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleLanguageToggle}
+          title={t.switchTitle}
+          className="flex items-center gap-1.5 text-slate-600 font-bold border rounded-lg px-3 hover:bg-slate-50"
+        >
+          <Languages className="h-4 w-4" />
+          <span className="text-xs">{t.langToggle}</span>
+        </Button>
       </header>
     );
   }
@@ -87,13 +60,9 @@ export function Navbar() {
     { href: '/inventory', label: t.nav.inventory, icon: Package, roles: ['admin'] },
   ];
 
-  const handleLanguageToggle = () => {
-    setLanguage(language === 'EN' ? 'MR' : 'EN');
-  };
-
   return (
     <div className="flex flex-col w-full bg-white sticky top-0 z-50">
-      <header className="border-b px-8 py-4 flex items-center justify-between">
+      <header className="border-b px-4 sm:px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <div className="bg-[#4D67F6] p-2 rounded-lg text-white shadow-lg">
             <Tablets className="h-6 w-6" />
@@ -106,12 +75,13 @@ export function Navbar() {
           </div>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           <Button 
             variant="ghost" 
             size="sm" 
             onClick={handleLanguageToggle}
-            className="hidden md:flex items-center gap-2 text-slate-500 font-bold border rounded-lg px-3 hover:bg-slate-50"
+            title={t.switchTitle}
+            className="flex items-center gap-1.5 sm:gap-2 text-slate-600 font-bold border rounded-lg px-2.5 sm:px-3 hover:bg-slate-50"
           >
             <Languages className="h-4 w-4" />
             <span className="text-xs">{t.langToggle}</span>

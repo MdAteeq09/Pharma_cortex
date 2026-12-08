@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Navbar } from '@/components/Navbar';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { AuthGuard } from '@/components/AuthGuard';
+import { FloatingPharmacyAssistant } from '@/components/FloatingPharmacyAssistant';
 
 export const metadata: Metadata = {
   title: 'PharmaCortex - Agentic AI Pharmacy',
@@ -29,6 +30,7 @@ export default function RootLayout({
             <main className="flex-1 bg-slate-50/30">
               {children}
             </main>
+            <FloatingPharmacyAssistant />
           </AuthGuard>
           <Toaster />
         </FirebaseClientProvider>

@@ -41,7 +41,13 @@ export type RefillAlert = {
   alert: boolean;
 };
 
-const globalStore = global as any;
+interface GlobalPharmaStore {
+  medicines?: Medicine[];
+  orders?: Order[];
+  patients?: Patient[];
+}
+
+const globalStore = global as typeof globalThis & GlobalPharmaStore;
 
 const INITIAL_MEDICINES: Medicine[] = [
   { 
@@ -223,9 +229,10 @@ const INITIAL_MEDICINES: Medicine[] = [
 if (!globalStore.medicines) {
   globalStore.medicines = [...INITIAL_MEDICINES];
 } else {
+  const liveMedicines = globalStore.medicines;
   // Sync static properties from the code to the live store
   INITIAL_MEDICINES.forEach(sourceMed => {
-    const liveMed = globalStore.medicines.find((m: any) => m.id === sourceMed.id);
+    const liveMed = liveMedicines.find((m) => m.id === sourceMed.id);
     if (liveMed) {
       liveMed.imageUrl = sourceMed.imageUrl;
       liveMed.name = sourceMed.name;
@@ -235,7 +242,7 @@ if (!globalStore.medicines) {
       liveMed.dosage = sourceMed.dosage;
       // Note: We do NOT overwrite stock_qty to preserve user mutations
     } else {
-      globalStore.medicines.push(sourceMed);
+      liveMedicines.push(sourceMed);
     }
   });
 }
@@ -260,39 +267,56 @@ if (!globalStore.patients) {
 }
 
 export const db = {
-  getMedicines: () => globalStore.medicines || [],
-  getMedicine: (id: string) => {
+  getMedicines: (): Medicine[] => globalStore.medicines || [],
+  getMedicine: (id: string): Medicine | null => {
     if (!id) return null;
-    return (globalStore.medicines || []).find((m: any) => m && String(m.id) === String(id)) || null;
+    return (globalStore.medicines || []).find((m) => m && String(m.id) === String(id)) || null;
   },
-  searchMedicines: (query: string) => {
-    const lowerQuery = String(query || '').toLowerCase();
-    return (globalStore.medicines || []).filter((m: any) => 
+  searchMedicines: (query: string): Medicine[] => {
+    const rawQuery = String(query || '').trim().toLowerCase();
+    const medicines = globalStore.medicines || [];
+    if (!rawQuery || rawQuery === 'all') {
+      return medicines;
+    }
+
+    const tokens = rawQuery.split(/\s+/).filter((t) => t.length > 1);
+    const directMatches = medicines.filter((m) =>
       m && m.name && (
-        String(m.name).toLowerCase().includes(lowerQuery) || 
-        String(m.category || '').toLowerCase().includes(lowerQuery) || 
-        String(m.description || '').toLowerCase().includes(lowerQuery)
+        String(m.name).toLowerCase().includes(rawQuery) ||
+        String(m.category || '').toLowerCase().includes(rawQuery) ||
+        String(m.description || '').toLowerCase().includes(rawQuery) ||
+        String(m.dosage || '').toLowerCase().includes(rawQuery)
       )
     );
+
+    if (directMatches.length > 0 || tokens.length <= 1) {
+      return directMatches;
+    }
+
+    return medicines.filter((m) => {
+      if (!m || !m.name) return false;
+      const haystack = `${m.name} ${m.category || ''} ${m.description || ''} ${m.dosage || ''}`.toLowerCase();
+      return tokens.some((token) => haystack.includes(token));
+    });
   },
-  getOrders: () => globalStore.orders || [],
-  getPatient: (id: string) => {
+  getOrders: (): Order[] => globalStore.orders || [],
+  getPatient: (id: string): Patient | null => {
     if (!id) return null;
-    return (globalStore.patients || []).find((p: any) => p && p.id === id) || null;
+    return (globalStore.patients || []).find((p) => p && p.id === id) || null;
   },
-  getPatientHistory: (patientId: string) => {
+  getPatientHistory: (patientId: string): Order[] => {
     if (!patientId) return [];
-    return (globalStore.orders || []).filter((o: any) => o && o.patient_id === patientId);
+    return (globalStore.orders || []).filter((o) => o && o.patient_id === patientId);
   },
-  updateStock: (medicineId: string, qtyToReduce: number) => {
-    const med = (globalStore.medicines || []).find((m: any) => m && String(m.id) === String(medicineId));
+  updateStock: (medicineId: string, qtyToReduce: number): number | null => {
+    const med = (globalStore.medicines || []).find((m) => m && String(m.id) === String(medicineId));
     if (med) {
       med.stock_qty = Math.max(0, med.stock_qty - qtyToReduce);
       return med.stock_qty;
     }
     return null;
   },
-  addOrder: (order: Order) => {
+  addOrder: (order: Order): Order => {
     if (!globalStore.orders) globalStore.orders = [];
     globalStore.orders.push(order);
     return order;
@@ -300,10 +324,10 @@ export const db = {
   calculateRefills: (patientId: string): RefillAlert[] => {
     if (!patientId) return [];
     const patient = db.getPatient(patientId);
-    if (!patient) return [];
-    
     const history = db.getPatientHistory(patientId);
-    return history.map(order => {
+    if (history.length === 0) return [];
+
+    return history.map((order): RefillAlert | null => {
       if (!order) return null;
       const med = db.getMedicine(order.medicine_id);
       if (!med) return null;
@@ -320,12 +344,12 @@ export const db = {
       
       return {
         patient_id: patientId,
-        patient_name: patient.name || 'Unknown Patient',
+        patient_name: patient?.name || 'Patient',
         medicine_name: med.name || 'Unknown Medicine',
         days_left: daysLeft,
         exhaustion_date: exhaustionDate.toISOString(),
         alert: daysLeft <= 2
       };
-    }).filter(Boolean) as RefillAlert[];
+    }).filter((item): item is RefillAlert => item !== null);
   }
 };

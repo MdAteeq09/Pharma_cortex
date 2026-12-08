@@ -27,28 +27,32 @@ Welcome to the future of pharmaceutical care. PharmaCortex is an intelligent, au
 - **Observability**: Langfuse (Audit Traces)
 - **UI**: ShadCN UI & Tailwind CSS
 
-## 📦 Deployment Instructions
+## 📦 Deployment Instructions (GitHub)
 
-To push this project to your new GitHub account:
+To push this project to your GitHub account:
 
-1. **Initialize Git**:
-   ```bash
-   git init
-   ```
-2. **Add Files**:
-   ```bash
-   git add .
-   ```
-3. **Commit**:
-   ```bash
-   git commit -m "Initial commit: PharmaCortex with Smart Medicine Finder"
-   ```
-4. **Link Remote**:
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
-   ```
-5. **Push**:
-   ```bash
-   git branch -M main
-   git push -u origin main
-   ```
+### Step 1: Initialize (If not already done)
+```bash
+git init
+git add .
+git commit -m "Initial commit: PharmaCortex with Smart Medicine Finder"
+```
+
+### Step 2: Handle "Remote Origin Already Exists"
+If you get an error that `origin` already exists, run this:
+```bash
+git remote remove origin
+```
+
+### Step 3: Link to your new repository
+```bash
+git remote add origin https://github.com/MdAteeq09/Pharma_cortex.git
+```
+
+### Step 4: Push to Main
+```bash
+git branch -M main
+git push -u origin main
+```
+
+*Note: If you have already pushed to a different branch, you may need to use `git push -f origin main` to overwrite it (use with caution).*

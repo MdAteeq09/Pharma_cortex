@@ -723,7 +723,7 @@ export function MedicineFinder() {
                         ₹{med.unit_price.toFixed(2)}
                       </span>
                       <span className="text-[11px] font-medium text-slate-400 truncate">
-                        {med.dosage}
+                        {med.dosage} • {translateUnit(med.unit, language)}
                       </span>
                     </div>
                   </CardContent>
